@@ -1,0 +1,414 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import PriceTable from '@/components/PriceTable.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import DoctorCard from '@/components/DoctorCard.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import Faq from '@/components/Faq.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import { services, serviceHref, type Service } from '@/data/services';
+import { pickPrices } from '@/data/prices';
+import { caseByN } from '@/data/cases';
+import { doctors } from '@/data/team';
+import { clinic } from '@/data/clinic';
+
+export function getStaticPaths() {
+  return services.map((s) => ({ params: { id: s.id }, props: { service: s } }));
+}
+interface Props {
+  service: Service;
+}
+const { service: s } = Astro.props;
+const prices = pickPrices(s.prices);
+const relatedCases = (s.cases ?? []).map(caseByN);
+const team = doctors.filter((d) => d.services.includes(s.id));
+const others = services.filter((x) => x.id !== s.id);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'MedicalProcedure',
+    name: s.title,
+    description: s.lead,
+    procedureType: 'https://schema.org/TherapeuticProcedure',
+    provider: { '@id': `${Astro.site}#clinic` },
+  },
+];
+---
+
+<Base title={s.seoTitle} description={s.seoDescription} image={s.image} schema={schema}>
+  <PageHero
+    eyebrow="Послуги"
+    title={s.title}
+    lead={s.lead}
+    image={s.image}
+    imageAlt={s.imageAlt}
+    crumbs={[{ label: 'Послуги', href: '/service' }, { label: s.title }]}
+  >
+    <button type="button" class="btn btn--lg" data-book={s.title}>Записатися <Icon name="arrow-right" /></button>
+    <a href="#prices" class="btn btn--ghost btn--lg">Ціни</a>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container sv">
+      <div class="sv__main">
+        <h2 class="h2">Що ми пропонуємо</h2>
+        <ul class="sv__items" role="list">
+          {
+            s.items.map((it, i) => (
+              <li data-reveal style={`--d:${(i % 2) * 0.06}s`}>
+                <span class="sv__num">{String(i + 1).padStart(2, '0')}</span>
+                <h3>{it.title}</h3>
+                <p>{it.text}</p>
+              </li>
+            ))
+          }
+        </ul>
+
+        {
+          s.steps && (
+            <div class="sv__steps">
+              <h2 class="h2">Як проходить лікування</h2>
+              <ol role="list">
+                {s.steps.map((st, i) => (
+                  <li data-reveal>
+                    <span class="sv__step">{i + 1}</span>
+                    <div>
+                      <h3>{st.title}</h3>
+                      <p>{st.text}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          )
+        }
+
+        {
+          s.outro && (
+            <blockquote class="sv__outro">
+              <Icon name="quote" size={28} />
+              <p>{s.outro}</p>
+            </blockquote>
+          )
+        }
+
+        {
+          s.id === 'dytyacha' && (
+            <a href="/expertkids" class="sv__kids">
+              <span>
+                <strong>ЕКСПЕРТ Діти</strong>
+                Групові заняття, адаптація та лікування уві сні — усе для батьків на окремій сторінці
+              </span>
+              <Icon name="arrow-up-right" />
+            </a>
+          )
+        }
+      </div>
+
+      <aside class="sv__side" id="prices">
+        <div class="sv__card">
+          <p class="eyebrow">Вартість</p>
+          {
+            prices.length > 0 ? (
+              <PriceTable items={prices} compact />
+            ) : (
+              <p class="muted">Вартість визначається після діагностики.</p>
+            )
+          }
+          {
+            s.id === 'ortodontiya' && (
+              <p class="sv__hint">
+                Вартість брекетів чи елайнерів лікар розрахує після функціональної діагностики прикусу.
+              </p>
+            )
+          }
+          <a href={`/price#${s.priceCategory ?? ''}`} class="link-arrow">Повний прайс <Icon name="arrow-right" /></a>
+          <hr />
+          <button type="button" class="btn btn--block" data-book={s.title}>Записатися на прийом</button>
+          <a href={clinic.phone.href} class="btn btn--ghost btn--block"><Icon name="phone" />{clinic.phone.display}</a>
+          <p class="sv__hint"><Icon name="shield-check" size={16} /> Ціни прозорі й розраховуються до початку лікування</p>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  {
+    relatedCases.length > 0 && (
+      <section class="section section--white">
+        <div class="container">
+          <div class="sh sh--row">
+            <div class="stack" style="--stack:14px">
+              <p class="eyebrow">Результати</p>
+              <h2 class="h2">Роботи наших лікарів</h2>
+            </div>
+            <a href="/work" class="btn btn--ghost">
+              Усі роботи <Icon name="arrow-right" />
+            </a>
+          </div>
+          <div class="grid grid-3">
+            {relatedCases.slice(0, 3).map((c, i) => (
+              <CaseCard item={c} index={i} detailed />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    team.length > 0 && (
+      <section class="section">
+        <div class="container">
+          <div class="sh">
+            <p class="eyebrow">Лікарі напряму</p>
+            <h2 class="h2">Хто вас лікуватиме</h2>
+          </div>
+          <div class="grid grid-4">
+            {team.map((d, i) => (
+              <DoctorCard member={d} index={i} />
+            ))}
+          </div>
+        </div>
+      </section>
+    )
+  }
+
+  {
+    s.faq && (
+      <section class="section section--white">
+        <div class="container sv-faq">
+          <div class="stack">
+            <p class="eyebrow">Питання</p>
+            <h2 class="h2">Часті запитання</h2>
+          </div>
+          <Faq items={s.faq} />
+        </div>
+      </section>
+    )
+  }
+
+  <section class="section">
+    <div class="container">
+      <CtaBand topic={s.title} />
+      <nav class="sv-others" aria-label="Інші послуги">
+        <p class="eyebrow">Інші послуги</p>
+        <ul role="list">
+          {
+            others.map((o) => (
+              <li>
+                <a href={serviceHref(o.id)}>
+                  <Icon name={o.icon} size={20} />
+                  {o.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+  </section>
+
+  {relatedCases.length > 0 && <Lightbox />}
+</Base>
+
+<style>
+  .sv {
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: clamp(32px, 5vw, 64px);
+    align-items: start;
+  }
+  .sv__main {
+    display: grid;
+    gap: 32px;
+    min-width: 0;
+  }
+  .sv__items {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .sv__items li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .sv__num {
+    font-size: 0.875rem;
+    font-weight: 800;
+    color: var(--brand);
+    letter-spacing: 0.06em;
+  }
+  .sv__items h3 {
+    font-size: 1.1875rem;
+  }
+  .sv__items p {
+    color: var(--muted);
+    line-height: 1.6;
+  }
+  .sv__steps {
+    display: grid;
+    gap: 24px;
+    margin-top: 16px;
+  }
+  .sv__steps ol {
+    display: grid;
+    gap: 0;
+    position: relative;
+  }
+  .sv__steps li {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    padding-bottom: 28px;
+  }
+  .sv__steps li:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 44px;
+    bottom: 0;
+    width: 2px;
+    background: linear-gradient(var(--lime), var(--sky-2));
+  }
+  .sv__step {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--ink);
+    color: #fff;
+    font-weight: 800;
+  }
+  .sv__steps h3 {
+    font-size: 1.125rem;
+    margin: 8px 0 4px;
+  }
+  .sv__steps p {
+    color: var(--muted);
+  }
+  .sv__outro {
+    display: flex;
+    gap: 18px;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--lime-tint);
+    font-size: 1.125rem;
+    font-weight: 600;
+    line-height: 1.55;
+  }
+  .sv__outro :global(svg) {
+    flex: none;
+    color: var(--lime-ink);
+  }
+  .sv__kids {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 24px 28px;
+    border-radius: var(--radius);
+    background: var(--night);
+    color: #b6c4d0;
+    text-decoration: none;
+  }
+  .sv__kids strong {
+    display: block;
+    color: var(--lime);
+    font-size: 1.25rem;
+    margin-bottom: 4px;
+  }
+  .sv__kids :global(svg) {
+    flex: none;
+    color: #fff;
+  }
+  .sv__side {
+    position: sticky;
+    top: calc(var(--header-h) + 56px);
+  }
+  .sv__card {
+    display: grid;
+    gap: 14px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    box-shadow: var(--shadow);
+  }
+  .sv__card hr {
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 6px 0;
+  }
+  .sv__hint {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    color: var(--muted);
+  }
+  .sv__hint :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--lime-ink);
+  }
+  .sv-faq {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 48px;
+    align-items: start;
+  }
+  .sv-others {
+    margin-top: 56px;
+    display: grid;
+    gap: 18px;
+  }
+  .sv-others ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .sv-others a {
+    display: inline-flex;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 18px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-weight: 650;
+    text-decoration: none;
+    transition: 0.2s;
+  }
+  .sv-others a:hover {
+    border-color: var(--ink);
+  }
+  .sv-others :global(svg) {
+    color: var(--brand);
+  }
+  @media (max-width: 1024px) {
+    .sv {
+      grid-template-columns: 1fr;
+    }
+    .sv__side {
+      position: static;
+    }
+    .sv-faq {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .sv__items {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

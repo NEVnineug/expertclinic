@@ -1,0 +1,134 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import { posts } from '@/data/blog';
+---
+
+<Base title="Блог: міфи та факти у стоматології" description="Блог лікарів стоматологічної клініки ЕКСПЕРТ: міфи та факти про догляд за зубами, першу допомогу при зубному болю, вініри.">
+  <PageHero
+    eyebrow="Міфи та факти у стоматології"
+    title="Ви маєте це знати!"
+    lead="Блог лікарів клініки про те, що турбує пацієнтів: прості відповіді на складні запитання."
+    crumbs={[{ label: 'Блог' }]}
+  />
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="posts">
+        {
+          posts.map((p, i) => (
+            <a href={`/blog/${p.slug}`} class:list={['post', { 'post--big': i === 0 }]} data-reveal style={`--d:${i * 0.06}s`}>
+              <div class="post__media">
+                <Image src={p.image} alt={p.imageAlt} widths={[480, 800, 1100]} sizes="(max-width: 900px) 100vw, 50vw" />
+              </div>
+              <div class="post__body">
+                <p class="post__meta">
+                  <span class="badge">{p.kicker}</span>
+                  <span>
+                    <Icon name="clock" size={14} /> {p.readMin} хв
+                  </span>
+                </p>
+                <h2>{p.title}</h2>
+                <p class="post__ex">{p.excerpt}</p>
+                <span class="link-arrow">
+                  Читати <Icon name="arrow-right" />
+                </span>
+              </div>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .posts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .post {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    text-decoration: none;
+    transition: 0.35s var(--ease);
+  }
+  .post:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .post--big {
+    grid-column: 1 / -1;
+    flex-direction: row;
+  }
+  .post--big .post__media {
+    flex: 1.2;
+    aspect-ratio: auto;
+    min-height: 360px;
+  }
+  .post--big .post__body {
+    flex: 1;
+    justify-content: center;
+    padding: clamp(28px, 4vw, 56px);
+  }
+  .post--big h2 {
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+  }
+  .post__media {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--sky);
+  }
+  .post__media :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+  .post:hover .post__media :global(img) {
+    transform: scale(1.04);
+  }
+  .post__body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 26px;
+  }
+  .post__meta {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .post__meta > span:last-child {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .post h2 {
+    font-size: 1.5rem;
+  }
+  .post__ex {
+    color: var(--muted);
+  }
+  @media (max-width: 900px) {
+    .posts {
+      grid-template-columns: 1fr;
+    }
+    .post--big {
+      flex-direction: column;
+    }
+    .post--big .post__media {
+      min-height: 0;
+      aspect-ratio: 16 / 9;
+    }
+  }
+</style>

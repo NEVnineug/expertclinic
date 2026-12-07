@@ -1,0 +1,181 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import reception from '@/assets/clinic/equipment.jpg';
+import { insurers } from '@/data/faq';
+import { clinic } from '@/data/clinic';
+
+const steps = [
+  { icon: 'phone', title: 'Зателефонуйте або залиште заявку', text: 'Повідомте адміністратору назву страхової компанії та номер полісу.' },
+  { icon: 'file-check', title: 'Ми узгоджуємо все самі', text: 'Клініка сама погоджує лікування зі страховою — вам не потрібно нікуди телефонувати.' },
+  { icon: 'smile', title: 'Ви просто лікуєтеся', text: 'Ви отримуєте послугу, а всі фінансові питання ми вирішуємо без вашої участі.' },
+];
+---
+
+<Base
+  title="Лікування зубів за страховкою у Львові"
+  description="Стоматологія ЕКСПЕРТ співпрацює зі страховими компаніями ТАС, АРКС, Княжа, УНІКА, СОС Сервіс Україна, Марс-Асистанс за програмами ДМС. Лікування зубів за полісом у Львові."
+>
+  <PageHero
+    eyebrow="Добровільне медичне страхування"
+    title="Лікування за страховкою — без зайвих клопотів"
+    lead="Ми цінуємо ваш час, тому створюємо максимально комфортні умови: ви отримуєте послугу, а всі додаткові фінансові питання ми узгоджуємо самостійно."
+    image={reception}
+    imageAlt="Стоматологічне обладнання клініки ЕКСПЕРТ"
+    crumbs={[{ label: 'Страхування' }]}
+  >
+    <button type="button" class="btn btn--lg" data-book="Лікування за страховкою">Записатися на візит</button>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="sh">
+        <p class="eyebrow">Партнери</p>
+        <h2 class="h2">Страхові компанії, з якими ми співпрацюємо</h2>
+      </div>
+      <ul class="ins" role="list">
+        {
+          insurers.map((i, k) => {
+            const m = i.match(/^(.*?)\s«(.*)»$/);
+            return (
+              <li data-reveal style={`--d:${(k % 3) * 0.06}s`}>
+                <Icon name="shield-check" size={26} />
+                <div>
+                  <strong>{m ? m[2] : i}</strong>
+                  <span>{m ? m[1] : ''}</span>
+                </div>
+              </li>
+            );
+          })
+        }
+      </ul>
+      <div class="ins__other" data-reveal>
+        <Icon name="info" size={24} />
+        <p>
+          <strong>Вашої страхової немає в переліку?</strong> Якщо у вас чи вашого підприємства є поліс іншої компанії — ми
+          запропонуємо лікування за програмою медичного страхування за спеціальною схемою. Зв’яжіться з адміністратором,
+          щоб дізнатися деталі: <a href={clinic.phone.href}>{clinic.phone.display}</a>.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="sh sh--center">
+        <p class="eyebrow">Як це працює</p>
+        <h2 class="h2">Три кроки до лікування за полісом</h2>
+      </div>
+      <ol class="steps" role="list">
+        {
+          steps.map((s, i) => (
+            <li data-reveal style={`--d:${i * 0.08}s`}>
+              <span class="steps__n">{i + 1}</span>
+              <Icon name={s.icon} size={28} />
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container"><CtaBand title="Маєте поліс ДМС?" text="Зателефонуйте — перевіримо покриття та запишемо на зручний час." topic="Лікування за страховкою" /></div>
+  </section>
+</Base>
+
+<style>
+  .ins {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .ins li {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .ins li :global(svg) {
+    flex: none;
+    color: var(--brand);
+  }
+  .ins strong {
+    display: block;
+    font-size: 1.375rem;
+    letter-spacing: -0.02em;
+  }
+  .ins span {
+    color: var(--muted);
+    font-size: 0.875rem;
+  }
+  .ins__other {
+    display: flex;
+    gap: 16px;
+    margin-top: 24px;
+    padding: 26px;
+    border-radius: var(--radius);
+    background: var(--lime-tint);
+  }
+  .ins__other :global(svg) {
+    flex: none;
+    color: var(--lime-ink);
+  }
+  .ins__other a {
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .steps {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    counter-reset: s;
+  }
+  .steps li {
+    position: relative;
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    padding: 32px;
+    border-radius: var(--radius-lg);
+    background: var(--bg);
+  }
+  .steps li > :global(svg) {
+    color: var(--brand);
+  }
+  .steps h3 {
+    font-size: 1.25rem;
+  }
+  .steps p {
+    color: var(--muted);
+  }
+  .steps__n {
+    position: absolute;
+    top: 20px;
+    right: 26px;
+    font-size: 3.5rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--line-strong);
+    letter-spacing: -0.05em;
+  }
+  @media (max-width: 960px) {
+    .ins,
+    .steps {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .ins,
+    .steps {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

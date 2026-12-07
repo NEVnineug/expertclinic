@@ -1,0 +1,58 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  items: { label: string; href?: string }[];
+}
+const { items } = Astro.props;
+const all = [{ label: 'Головна', href: '/' }, ...items];
+const schema = {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: all.map((c, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    name: c.label,
+    item: c.href ? new URL(c.href, Astro.site).toString() : undefined,
+  })),
+};
+---
+
+<nav class="bc" aria-label="Навігаційний ланцюжок">
+  <ol role="list">
+    {
+      all.map((c, i) => (
+        <li>
+          {c.href && i < all.length - 1 ? <a href={c.href}>{c.label}</a> : <span aria-current="page">{c.label}</span>}
+          {i < all.length - 1 && <Icon name="chevron-right" size={14} />}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(schema)} />
+
+<style>
+  .bc ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .bc li {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .bc a {
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .bc a:hover {
+    color: var(--brand);
+  }
+  .bc [aria-current] {
+    color: var(--ink-2);
+    font-weight: 600;
+  }
+</style>

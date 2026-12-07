@@ -1,0 +1,57 @@
+---
+import Icon from './Icon.astro';
+import { clinic } from '@/data/clinic';
+interface Props {
+  title?: string;
+  text?: string;
+  topic?: string;
+}
+const {
+  title = 'Запишіться на консультацію',
+  text = 'Лікар огляне, пояснить варіанти лікування та назве вартість наперед.',
+  topic,
+} = Astro.props;
+---
+
+<div class="cta" data-reveal>
+  <div class="cta__text">
+    <h2 class="cta__title">{title}</h2>
+    <p>{text}</p>
+  </div>
+  <div class="cta__actions">
+    <button type="button" class="btn btn--lime btn--lg" data-book={topic ?? ''}>Записатися <Icon name="arrow-right" /></button>
+    <a href={clinic.phone.href} class="btn btn--ghost-light btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+  </div>
+</div>
+
+<style>
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: clamp(28px, 4vw, 48px);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(100% 140% at 100% 0%, rgb(46 144 205 / 0.5), transparent 60%),
+      var(--night);
+    color: #b6c4d0;
+  }
+  .cta__title {
+    color: #fff;
+    font-size: clamp(1.5rem, 2.6vw, 2.1rem);
+    margin-bottom: 8px;
+  }
+  .cta__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  @media (max-width: 560px) {
+    .cta__actions,
+    .cta__actions :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

@@ -1,0 +1,439 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import PriceTable from '@/components/PriceTable.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import hero from '@/assets/kids/hero.jpg';
+import lesson from '@/assets/kids/lesson.jpg';
+import sed1 from '@/assets/kids/sedation-1.jpg';
+import sed2 from '@/assets/kids/sedation-2.jpg';
+import care from '@/assets/clinic/kids-care.jpg';
+import { pickPrices } from '@/data/prices';
+import { clinic } from '@/data/clinic';
+import type { ImageMetadata } from 'astro';
+
+const groupImgs = import.meta.glob<{ default: ImageMetadata }>('/src/assets/kids/group-*.jpg', { eager: true });
+const gallery = Object.keys(groupImgs)
+  .sort()
+  .map((k) => groupImgs[k].default);
+
+const why = [
+  { icon: 'cpu', title: 'Сучасне обладнання', text: 'Стоматологічне обладнання німецького виробництва. Цифровий рентген.' },
+  { icon: 'users', title: 'Групові заняття для 5 дітей', text: 'Групові заняття допомагають дитині адаптуватися в клініці.' },
+  { icon: 'moon', title: 'Лікування із седацією', text: 'Кожна дитина особлива — тому й підхід до лікування особливий.' },
+  { icon: 'message-circle', title: 'Підтримка онлайн і телефоном', text: 'Завжди раді відповісти на запитання та проконсультувати дистанційно. Ми цінуємо ваш час.' },
+  { icon: 'baby', title: 'Дитячий стоматолог', text: 'Лікування виключно у сертифікованого дитячого стоматолога з багаторічним досвідом.' },
+  { icon: 'calendar-check', title: 'Зручний графік прийому', text: 'Запис на візит — тоді, коли зручно вам.' },
+];
+
+const prices = pickPrices([
+  'Консультація і огляд лікаря-стоматолога дитячого, терапевта, пародонтолога',
+  'Інгаляційна аналгезія закисом азоту, до 1 години',
+  'Загальний інгаляційний наркоз (Севофлуран), до 2 годин',
+  'Кожні наступні 60 хв загального наркозу',
+]);
+---
+
+<Base
+  title="ЕКСПЕРТ Діти — дитячий стоматолог у Львові"
+  description="Дитяча стоматологія у Львові: групові заняття-знайомства, адаптація, профілактика, лікування молочних зубів, седація закисом азоту та лікування уві сні під наглядом анестезіолога."
+  image={hero}
+>
+  <PageHero
+    eyebrow="ЕКСПЕРТ Діти"
+    title="Перший візит до стоматолога — <span class='hl'>з усмішкою</span>"
+    lead="Подаруйте дитині приємні враження замість тяжких спогадів про перші відвідини стоматолога. Лікування маленьких пацієнтів — наша турбота і велика гордість."
+    image={hero}
+    imageAlt="Усміхнений хлопчик з рівними зубами"
+    crumbs={[{ label: 'Дітям' }]}
+  >
+    <button type="button" class="btn btn--lime btn--lg" data-book="Дитина">Записати дитину <Icon name="arrow-right" /></button>
+    <a href="#lesson" class="btn btn--ghost btn--lg">Групові заняття</a>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="intro" data-reveal>
+        <Icon name="heart" size={28} />
+        <p>
+          Ми раді, що все більше батьків усвідомлюють: дитячим зубкам — і молочним, і постійним — необхідне повноцінне,
+          якісне лікування. Саме це ви знайдете в наших клініках.
+        </p>
+      </div>
+      <div class="sh sh--center" style="margin-top:clamp(56px,8vw,96px)">
+        <p class="eyebrow">Чому ЕКСПЕРТ Діти</p>
+        <h2 class="h2">Усе, щоб дитині було спокійно</h2>
+      </div>
+      <ul class="kw" role="list">
+        {
+          why.map((w, i) => (
+            <li data-reveal style={`--d:${(i % 3) * 0.06}s`}>
+              <span class="kw__ico">
+                <Icon name={w.icon} size={24} />
+              </span>
+              <h3>{w.title}</h3>
+              <p>{w.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section section--white" id="lesson">
+    <div class="container lesson">
+      <div class="lesson__text">
+        <p class="eyebrow">Групове заняття · перше знайомство</p>
+        <h2 class="h2">Стоматолог — це не страшно, а цікаво!</h2>
+        <ul class="lesson__q" role="list">
+          <li>Ваша дитина ніколи не була у стоматолога?</li>
+          <li>Вона не любить чистити зубки?</li>
+          <li>Мала невдалий досвід зі стоматологом?</li>
+        </ul>
+        <p class="lead">Ми пропонуємо суперпозитивне групове заняття для дітей у формі розвивальної гри.</p>
+        <div class="lesson__cols">
+          <div>
+            <h3>Під час заняття діти:</h3>
+            <ul class="ticks" role="list">
+              <li><Icon name="check" size={18} stroke={2.5} />Знайомляться зі стоматологом</li>
+              <li><Icon name="check" size={18} stroke={2.5} />Дізнаються все про зубки</li>
+              <li><Icon name="check" size={18} stroke={2.5} />Розуміють, навіщо чистити та лікувати зуби</li>
+              <li><Icon name="check" size={18} stroke={2.5} />Грають у розвивальні ігри</li>
+            </ul>
+          </div>
+          <div class="lesson__parents">
+            <Icon name="coffee" size={26} />
+            <h3>А батьки?</h3>
+            <p>Дивляться цікавий фільм і п’ють чай 🙂</p>
+          </div>
+        </div>
+        <ul class="lesson__facts" role="list">
+          <li><strong>60</strong> хв триває заняття</li>
+          <li><strong>5</strong> дітей у групі</li>
+        </ul>
+        <div class="lesson__cta">
+          <button type="button" class="btn btn--lg" data-book="Групове заняття для дітей">Записатися на заняття</button>
+          <a href={clinic.phone.href} class="btn btn--ghost btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+        </div>
+      </div>
+      <div class="lesson__gallery">
+        <div class="media lesson__main">
+          <Image src={lesson} alt="Діти на груповому занятті з лікаркою" widths={[400, 700]} sizes="(max-width: 900px) 100vw, 40vw" />
+        </div>
+        {
+          gallery.slice(0, 4).map((g, i) => (
+            <div class="media">
+              <Image src={g} alt={`Групове заняття для дітей — фото ${i + 1}`} widths={[300, 500]} sizes="(max-width: 900px) 50vw, 20vw" />
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--night">
+    <div class="container sleep">
+      <div class="sh">
+        <p class="eyebrow">Лікування зубчиків уві сні</p>
+        <h2 class="h2" style="color:#fff">Безпечно, спокійно, без стресу</h2>
+        <p class="lead">
+          Лікування дітей у стані напівсну можна і навіть рекомендовано: малюки можуть переживати серйозний стрес через
+          медичні процедури, а це ускладнює роботу лікаря та підвищує ризик заподіяння болю чи випадкового травмування.
+        </p>
+      </div>
+      <div class="sleep__grid">
+        <article class="sleep__card" data-reveal>
+          <div class="media"><Image src={sed1} alt="Лікування дитини під седацією" widths={[480, 800]} sizes="(max-width: 860px) 100vw, 45vw" /></div>
+          <div>
+            <h3><Icon name="sparkles" size={22} />Комфорт лікування</h3>
+            <p>
+              Дитина спокійна, а лікар може працювати точно і без поспіху. Можна вилікувати кілька зубів за один візит.
+            </p>
+          </div>
+        </article>
+        <article class="sleep__card" data-reveal style="--d:.08s">
+          <div class="media"><Image src={sed2} alt="Дитина під наглядом анестезіолога" widths={[480, 800]} sizes="(max-width: 860px) 100vw, 45vw" /></div>
+          <div>
+            <h3><Icon name="shield-check" size={22} />Безпека лікування</h3>
+            <p>
+              Найсучасніше наркозно-дихальне обладнання Dräger. Під час лікування діти перебувають під пильним наглядом
+              дитячого анестезіолога, а тиск, пульс і насичення крові киснем постійно моніторяться.
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container kp">
+      <div class="kp__prices card">
+        <p class="eyebrow">Ціни</p>
+        <h2 class="h3" style="margin:10px 0 6px">Дитяча стоматологія</h2>
+        <PriceTable items={prices} compact />
+        <a href="/price" class="link-arrow" style="margin-top:12px">Повний прайс <Icon name="arrow-right" /></a>
+      </div>
+      <div class="kp__shop">
+        <div class="media kp__img">
+          <Image src={care} alt="Лікарка показує дитині, як чистити зуби" widths={[480, 800]} sizes="(max-width: 900px) 100vw, 40vw" />
+        </div>
+        <div class="kp__text">
+          <h2 class="h3">Все для дітей — у нашій клініці</h2>
+          <p>Дитячі зубні щітки, диспенсери, аксесуари та зубні пасти іноземного виробництва. Підкажемо, що підійде саме вашій дитині.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container"><CtaBand title="Запишіть дитину на перший візит" text="Адаптаційний візит, групове заняття або лікування — підберемо формат саме для вашого малюка." topic="Дитина" /></div>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    display: flex;
+    gap: 20px;
+    align-items: flex-start;
+    max-width: 900px;
+    margin-inline: auto;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+    background: var(--lime-tint);
+    font-size: clamp(1.125rem, 1.8vw, 1.4rem);
+    font-weight: 650;
+    line-height: 1.5;
+    letter-spacing: -0.01em;
+  }
+  .intro :global(svg) {
+    flex: none;
+    color: var(--lime-ink);
+    margin-top: 4px;
+  }
+  .kw {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .kw li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 28px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .kw h3 {
+    font-size: 1.125rem;
+  }
+  .kw p {
+    color: var(--muted);
+    line-height: 1.55;
+  }
+  .kw__ico {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--lime);
+    color: var(--ink);
+  }
+  @media (max-width: 1024px) {
+    .kw {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 600px) {
+    .kw {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .lesson {
+    display: grid;
+    grid-template-columns: 1.05fr 1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .lesson__text {
+    display: grid;
+    gap: 22px;
+  }
+  .lesson__q {
+    display: grid;
+    gap: 6px;
+  }
+  .lesson__q li {
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--brand);
+  }
+  .lesson__cols {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 16px;
+  }
+  .lesson__cols h3 {
+    font-size: 1.0625rem;
+    margin-bottom: 12px;
+  }
+  .lesson__parents {
+    padding: 22px;
+    border-radius: var(--radius);
+    background: var(--sky);
+  }
+  .lesson__parents :global(svg) {
+    color: var(--brand);
+    margin-bottom: 8px;
+  }
+  .lesson__parents p {
+    color: var(--ink-2);
+  }
+  .lesson__facts {
+    display: flex;
+    gap: 12px;
+  }
+  .lesson__facts li {
+    flex: 1;
+    padding: 18px 20px;
+    border-radius: 18px;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .lesson__facts strong {
+    display: block;
+    font-size: 2.25rem;
+    line-height: 1;
+    color: var(--ink);
+    letter-spacing: -0.04em;
+  }
+  .lesson__cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .lesson__gallery {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 180px;
+    gap: 12px;
+  }
+  .lesson__gallery .media {
+    border-radius: var(--radius);
+  }
+  .lesson__main {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+  .ticks {
+    display: grid;
+    gap: 10px;
+  }
+  .ticks li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 600;
+  }
+  .ticks :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--lime-ink);
+  }
+  @media (max-width: 960px) {
+    .lesson {
+      grid-template-columns: 1fr;
+    }
+    .lesson__gallery {
+      grid-auto-rows: 140px;
+    }
+  }
+  @media (max-width: 560px) {
+    .lesson__cols {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .sleep__grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+  }
+  .sleep__card {
+    display: grid;
+    gap: 22px;
+    padding: 14px 14px 28px;
+    border-radius: var(--radius-lg);
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .sleep__card .media {
+    aspect-ratio: 16 / 10;
+    border-radius: 22px;
+  }
+  .sleep__card > div:last-child {
+    padding-inline: 14px;
+  }
+  .sleep__card h3 {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    color: #fff;
+    font-size: 1.375rem;
+    margin-bottom: 10px;
+  }
+  .sleep__card h3 :global(svg) {
+    color: var(--lime);
+  }
+  .sleep__card p {
+    color: #a8b7c4;
+    line-height: 1.65;
+  }
+  @media (max-width: 860px) {
+    .sleep__grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .kp {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: 24px;
+    align-items: stretch;
+  }
+  .kp__prices {
+    display: grid;
+    align-content: start;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+  }
+  .kp__shop {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--lime-tint);
+  }
+  .kp__img {
+    border-radius: 0;
+    min-height: 240px;
+  }
+  .kp__text {
+    display: grid;
+    gap: 8px;
+    padding: 28px;
+  }
+  .kp__text p {
+    color: var(--ink-2);
+  }
+  @media (max-width: 900px) {
+    .kp {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

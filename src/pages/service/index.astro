@@ -1,0 +1,108 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import Guarantee from '@/components/Guarantee.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import Icon from '@/components/Icon.astro';
+import teamMasks from '@/assets/clinic/team-masks.jpg';
+import { services } from '@/data/services';
+
+const principles = [
+  { icon: 'cpu', title: 'Сучасне обладнання', text: 'Висококваліфіковані послуги на сучасному обладнанні, лікування під мікроскопом, цифровий рентген.' },
+  { icon: 'gem', title: 'Найкращі матеріали', text: 'Матеріали провідних виробників Німеччини, Італії та Японії.' },
+  { icon: 'heart-handshake', title: 'В інтересах пацієнта', text: 'Ми звикли приймати рішення виключно в інтересах пацієнта.' },
+  { icon: 'file-text', title: 'Чесно і відкрито', text: 'Повідомляємо всю важливу інформацію та вартість до початку лікування.' },
+];
+---
+
+<Base
+  title="Послуги стоматології у Львові"
+  description="Усі послуги стоматологічної клініки ЕКСПЕРТ у Львові: консультація, лікування, імплантація, хірургія, вініри, протезування, ортодонтія, дитяча стоматологія, лікування уві сні."
+  image={teamMasks}
+>
+  <PageHero
+    eyebrow="Послуги клініки"
+    title="Отримайте усмішку, про яку мрієте"
+    lead="Висококваліфіковані послуги на сучасному обладнанні — від профілактики до складних тотальних реабілітацій. Ми звикли приймати рішення виключно в інтересах пацієнта."
+    image={teamMasks}
+    imageAlt="Команда лікарів ЕКСПЕРТ схилилася над пацієнтом"
+    crumbs={[{ label: 'Послуги' }]}
+  >
+    <button type="button" class="btn btn--lg" data-book="Консультація">Записатися на консультацію</button>
+    <a href="/price" class="btn btn--ghost btn--lg">Ціни</a>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <ul class="pr" role="list">
+        {
+          principles.map((p) => (
+            <li data-reveal>
+              <span class="pr__ico">
+                <Icon name={p.icon} size={22} />
+              </span>
+              <h2>{p.title}</h2>
+              <p>{p.text}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="grid grid-3" style="margin-top:clamp(40px,6vw,72px)">
+        {services.map((s, i) => <ServiceCard service={s} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--sky">
+    <div class="container"><Guarantee /></div>
+  </section>
+
+  <section class="section">
+    <div class="container"><CtaBand /></div>
+  </section>
+</Base>
+
+<style>
+  .pr {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+  }
+  .pr li {
+    display: grid;
+    gap: 10px;
+    align-content: start;
+    padding: 24px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .pr h2 {
+    font-size: 1.0625rem;
+  }
+  .pr p {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .pr__ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 14px;
+    background: var(--lime-tint);
+    color: var(--lime-ink);
+  }
+  @media (max-width: 1024px) {
+    .pr {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 560px) {
+    .pr {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,0 +1,302 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import Icon from '@/components/Icon.astro';
+import DoctorCard from '@/components/DoctorCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import { team, doctors, yearsWord, type Member } from '@/data/team';
+import { serviceById, serviceHref } from '@/data/services';
+import { clinic } from '@/data/clinic';
+
+export function getStaticPaths() {
+  return team.map((m) => ({ params: { member: m.slug }, props: { m } }));
+}
+interface Props {
+  m: Member;
+}
+const { m } = Astro.props;
+const svc = m.services.map(serviceById);
+const others = doctors.filter((d) => d.slug !== m.slug).slice(0, 4);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': m.doctor ? 'Physician' : 'Person',
+    name: m.name,
+    jobTitle: m.role,
+    worksFor: { '@id': `${Astro.site}#clinic` },
+    ...(m.education ? { alumniOf: m.education } : {}),
+    ...(m.specialization ? { knowsAbout: m.specialization } : {}),
+  },
+];
+---
+
+<Base
+  title={`${m.name} — ${m.role}`}
+  description={`${m.name}, ${m.role.toLowerCase()} стоматологічної клініки ЕКСПЕРТ у Львові. ${m.focus}. Досвід роботи — ${m.experience} ${yearsWord(m.experience)}.`}
+  image={m.photo}
+  schema={schema}
+>
+  <section class="dr">
+    <div class="container">
+      <Breadcrumbs items={[{ label: 'Лікарі', href: '/team' }, { label: m.name }]} />
+      <div class="dr__in">
+        <div class="dr__photo">
+          <Image src={m.photo} alt={`${m.name} — ${m.role}`} widths={[360, 480, 700]} sizes="(max-width: 860px) 80vw, 34vw" loading="eager" fetchpriority="high" />
+        </div>
+        <div class="dr__info">
+          <p class="eyebrow">{m.role}</p>
+          <h1 class="h1">{m.name}</h1>
+          <p class="lead">{m.focus}</p>
+
+          <dl class="dr__facts">
+            <div>
+              <dt>Досвід роботи</dt>
+              <dd><strong>{m.experience}</strong> {yearsWord(m.experience)}</dd>
+            </div>
+            {
+              m.category && (
+                <div>
+                  <dt>Категорія</dt>
+                  <dd>{m.category}</dd>
+                </div>
+              )
+            }
+            {
+              m.education && (
+                <div class="dr__wide">
+                  <dt>Освіта</dt>
+                  <dd>{m.education}</dd>
+                </div>
+              )
+            }
+          </dl>
+
+          {
+            m.specialization && (
+              <div class="dr__spec">
+                <h2>Спеціалізація</h2>
+                <ul role="list">
+                  {m.specialization.map((s) => (
+                    <li>
+                      <Icon name="check" size={16} stroke={2.5} />
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+
+          {
+            m.credo && (
+              <blockquote class="dr__credo">
+                <Icon name="quote" size={24} />
+                <p>{m.credo}</p>
+                <cite>Життєве кредо</cite>
+              </blockquote>
+            )
+          }
+
+          <div class="dr__actions">
+            {m.doctor ? (
+              <button type="button" class="btn btn--lg" data-book={`Прийом: ${m.name}`}>
+                Записатися до лікаря <Icon name="arrow-right" />
+              </button>
+            ) : (
+              <button type="button" class="btn btn--lg" data-book>
+                Записатися на візит <Icon name="arrow-right" />
+              </button>
+            )}
+            <a href={clinic.phone.href} class="btn btn--ghost btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+          </div>
+
+          {
+            svc.length > 0 && (
+              <div class="dr__svc">
+                <p class="dr__svc-h">Напрями роботи</p>
+                <ul role="list">
+                  {svc.map((s) => (
+                    <li>
+                      <a href={serviceHref(s.id)}>
+                        <Icon name={s.icon} size={18} />
+                        {s.title}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container">
+      <div class="sh sh--row">
+        <div class="stack" style="--stack:14px">
+          <p class="eyebrow">Команда</p>
+          <h2 class="h2">Інші лікарі клініки</h2>
+        </div>
+        <a href="/team" class="btn btn--ghost">Уся команда <Icon name="arrow-right" /></a>
+      </div>
+      <div class="grid grid-4">
+        {others.map((d, i) => <DoctorCard member={d} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container"><CtaBand /></div>
+  </section>
+</Base>
+
+<style>
+  .dr {
+    padding-block: clamp(24px, 4vw, 48px) clamp(56px, 8vw, 104px);
+    background: radial-gradient(60% 80% at 100% 0%, var(--sky) 0%, transparent 70%);
+  }
+  .dr__in {
+    display: grid;
+    grid-template-columns: 0.85fr 1fr;
+    gap: clamp(32px, 6vw, 88px);
+    align-items: start;
+    margin-top: 28px;
+  }
+  .dr__photo {
+    position: sticky;
+    top: calc(var(--header-h) + 56px);
+    aspect-ratio: 4 / 5;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3f6f2, #e3eedb);
+    box-shadow: var(--shadow);
+  }
+  .dr__photo :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 10%;
+  }
+  .dr__info {
+    display: grid;
+    gap: 22px;
+  }
+  .dr__facts {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .dr__facts > div {
+    padding: 18px 20px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .dr__wide {
+    grid-column: 1 / -1;
+  }
+  .dr__facts dt {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dr__facts dd {
+    margin: 4px 0 0;
+    font-weight: 700;
+  }
+  .dr__facts dd strong {
+    font-size: 2rem;
+    letter-spacing: -0.03em;
+    color: var(--brand);
+  }
+  .dr__spec h2,
+  .dr__svc-h {
+    font-size: 1.125rem;
+    margin-bottom: 12px;
+    font-weight: 800;
+  }
+  .dr__spec ul {
+    display: grid;
+    gap: 8px;
+  }
+  .dr__spec li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .dr__spec :global(svg) {
+    color: var(--lime-ink);
+    margin-top: 5px;
+    flex: none;
+  }
+  .dr__credo {
+    position: relative;
+    padding: 26px 28px;
+    border-radius: var(--radius);
+    background: var(--lime-tint);
+  }
+  .dr__credo :global(svg) {
+    color: var(--lime-ink);
+  }
+  .dr__credo p {
+    margin-top: 8px;
+    font-size: 1.25rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .dr__credo cite {
+    display: block;
+    margin-top: 8px;
+    font-style: normal;
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .dr__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .dr__svc ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .dr__svc a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-radius: 999px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-weight: 650;
+    font-size: 0.9375rem;
+    text-decoration: none;
+  }
+  .dr__svc a:hover {
+    border-color: var(--ink);
+  }
+  .dr__svc :global(svg) {
+    color: var(--brand);
+  }
+  @media (max-width: 860px) {
+    .dr__in {
+      grid-template-columns: 1fr;
+    }
+    .dr__photo {
+      position: static;
+      max-width: 420px;
+    }
+  }
+  @media (max-width: 560px) {
+    .dr__actions :global(.btn) {
+      width: 100%;
+    }
+  }
+</style>

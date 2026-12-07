@@ -1,0 +1,66 @@
+---
+import Icon from './Icon.astro';
+import { clinic } from '@/data/clinic';
+---
+
+<div class="mbar" data-mbar>
+  <a href={clinic.phone.href} class="mbar__btn" aria-label={`Подзвонити ${clinic.phone.display}`}>
+    <Icon name="phone" size={22} />
+    <span>Дзвінок</span>
+  </a>
+  <a href={clinic.messengers.viber} class="mbar__btn" aria-label="Написати у Viber">
+    <Icon name="viber" size={22} />
+    <span>Viber</span>
+  </a>
+  <button type="button" class="btn mbar__cta" data-book>Записатися</button>
+</div>
+
+<style>
+  .mbar {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .mbar {
+      position: fixed;
+      z-index: 40;
+      left: 10px;
+      right: 10px;
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 6px;
+      border-radius: 22px;
+      background: rgb(11 24 36 / 0.92);
+      backdrop-filter: blur(14px);
+      box-shadow: 0 16px 40px -12px rgb(11 24 36 / 0.6);
+      transform: translateY(0);
+      transition: transform 0.35s var(--ease);
+    }
+    :global(.mbar-hidden) .mbar {
+      transform: translateY(140%);
+    }
+  }
+  .mbar__btn {
+    display: grid;
+    justify-items: center;
+    gap: 2px;
+    width: 64px;
+    padding: 6px 0;
+    border-radius: 16px;
+    color: #e2eaf0;
+    text-decoration: none;
+    font-size: 0.6875rem;
+    font-weight: 700;
+  }
+  .mbar__btn:active {
+    background: rgb(255 255 255 / 0.08);
+  }
+  .mbar__cta {
+    flex: 1;
+    --btn-bg: var(--lime);
+    --btn-fg: var(--ink);
+    min-height: 52px;
+    border-radius: 16px;
+  }
+</style>

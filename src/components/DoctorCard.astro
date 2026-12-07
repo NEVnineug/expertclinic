@@ -1,0 +1,116 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Member } from '@/data/team';
+import { yearsWord } from '@/data/team';
+
+interface Props {
+  member: Member;
+  index?: number;
+}
+const { member: m, index = 0 } = Astro.props;
+---
+
+<a href={`/${m.slug}`} class="dc" data-reveal style={`--d:${(index % 4) * 0.06}s`}>
+  <div class="dc__media">
+    <Image
+      src={m.photo}
+      alt={`${m.name} — ${m.role}`}
+      widths={[280, 420]}
+      sizes="(max-width: 640px) 50vw, 25vw"
+    />
+    <span class="dc__exp"><strong>{m.experience}</strong> {yearsWord(m.experience)} досвіду</span>
+  </div>
+  <div class="dc__body">
+    <h3 class="dc__name">{m.name}</h3>
+    <p class="dc__role">{m.focus}</p>
+    {m.category && <p class="badge">{m.category}</p>}
+  </div>
+  <span class="dc__go" aria-hidden="true"><Icon name="arrow-up-right" size={18} /></span>
+</a>
+
+<style>
+  .dc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease);
+  }
+  .dc:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+  }
+  .dc__media {
+    position: relative;
+    aspect-ratio: 4 / 5;
+    overflow: hidden;
+    background: linear-gradient(180deg, #f3f6f2, #e6efe0);
+  }
+  .dc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 12%;
+    transition: transform 0.8s var(--ease);
+  }
+  .dc:hover .dc__media img {
+    transform: scale(1.04);
+  }
+  .dc__exp {
+    position: absolute;
+    left: 12px;
+    bottom: 12px;
+    padding: 6px 12px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    backdrop-filter: blur(8px);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .dc__exp strong {
+    font-weight: 800;
+    color: var(--brand);
+  }
+  .dc__body {
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+    padding: 18px 20px 22px;
+  }
+  .dc__name {
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+  .dc__role {
+    color: var(--muted);
+    font-size: 0.875rem;
+    line-height: 1.45;
+  }
+  .dc__go {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 0.92);
+    opacity: 0;
+    transform: scale(0.8);
+    transition: 0.3s var(--ease);
+  }
+  .dc:hover .dc__go {
+    opacity: 1;
+    transform: none;
+    background: var(--lime);
+  }
+</style>

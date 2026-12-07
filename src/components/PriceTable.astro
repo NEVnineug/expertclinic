@@ -1,0 +1,73 @@
+---
+import type { PriceItem } from '@/data/prices';
+import { formatPrice } from '@/data/prices';
+
+interface Props {
+  items: PriceItem[];
+  title?: string;
+  id?: string;
+  compact?: boolean;
+}
+const { items, title, id, compact = false } = Astro.props;
+---
+
+<div class:list={['pt', { 'pt--compact': compact }]} id={id} data-price-group>
+  {title && <h3 class="pt__title">{title}</h3>}
+  <ul role="list">
+    {
+      items.map((i) => (
+        <li class="pt__row" data-price-row data-search={i.name.toLowerCase()}>
+          <span class="pt__name">{i.name}</span>
+          <span class="pt__dots" aria-hidden="true" />
+          <span class="pt__price">{formatPrice(i)}</span>
+        </li>
+      ))
+    }
+  </ul>
+</div>
+
+<style>
+  .pt__title {
+    font-size: 1.25rem;
+    margin-bottom: 8px;
+  }
+  .pt__row {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: baseline;
+    gap: 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .pt__row:last-child {
+    border-bottom: 0;
+  }
+  .pt__name {
+    color: var(--ink-2);
+    line-height: 1.45;
+    max-width: 62ch;
+  }
+  .pt__dots {
+    border-bottom: 1.5px dotted var(--line-strong);
+    min-width: 16px;
+    transform: translateY(-4px);
+  }
+  .pt__price {
+    font-weight: 800;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.01em;
+  }
+  .pt--compact .pt__row {
+    padding: 12px 0;
+    font-size: 0.9375rem;
+  }
+  @media (max-width: 560px) {
+    .pt__row {
+      grid-template-columns: 1fr auto;
+    }
+    .pt__dots {
+      display: none;
+    }
+  }
+</style>

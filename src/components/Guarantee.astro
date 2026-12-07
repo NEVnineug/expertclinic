@@ -1,0 +1,135 @@
+---
+import Icon from './Icon.astro';
+import { guarantees } from '@/data/faq';
+import { yearsWord } from '@/data/team';
+---
+
+<div class="gu" id="guarantee">
+  <div class="gu__intro">
+    <p class="eyebrow">Гарантії</p>
+    <h2 class="h2">Відповідаємо за результат</h2>
+    <p class="lead">
+      <strong>Гарантійний термін</strong> — період, протягом якого клініка безкоштовно усуне всі функціональні та естетичні недоліки.{' '}
+      <strong>Термін служби</strong> — середній період, коли конструкція виконує свою функцію, зберігаючи міцність і естетику.
+    </p>
+    <p class="muted gu__note">
+      А наші рекомендації з догляду та профілактики будуть простими, змістовними і доступними :)
+    </p>
+  </div>
+  <div class="gu__table" role="table" aria-label="Гарантійні терміни та терміни служби">
+    <div class="gu__head" role="row">
+      <span role="columnheader">Вид роботи</span>
+      <span role="columnheader">Гарантія</span>
+      <span role="columnheader">Термін служби</span>
+    </div>
+    {
+      guarantees.map((g) => (
+        <div class="gu__row" role="row">
+          <span role="cell" class="gu__name">
+            <Icon name="shield-check" size={20} />
+            {g.title}
+          </span>
+          <span role="cell" class="gu__val gu__val--w">
+            <strong>{g.warranty}</strong> {yearsWord(g.warranty)}
+          </span>
+          <span role="cell" class="gu__val">
+            <strong>{g.life}</strong> {yearsWord(g.life)}
+          </span>
+        </div>
+      ))
+    }
+  </div>
+</div>
+
+<style>
+  .gu {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .gu__intro {
+    display: grid;
+    gap: 18px;
+  }
+  .gu__intro strong {
+    color: var(--ink);
+  }
+  .gu__note {
+    font-size: 0.9375rem;
+  }
+  .gu__table {
+    background: var(--surface);
+    border-radius: var(--radius-lg);
+    border: 1px solid var(--line);
+    padding: 10px;
+    box-shadow: var(--shadow);
+  }
+  .gu__head,
+  .gu__row {
+    display: grid;
+    grid-template-columns: 1fr 110px 130px;
+    gap: 12px;
+    align-items: center;
+    padding: 16px 18px;
+  }
+  .gu__head {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .gu__row {
+    border-top: 1px solid var(--line);
+  }
+  .gu__name {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    font-weight: 650;
+    line-height: 1.35;
+  }
+  .gu__name :global(svg) {
+    flex: none;
+    color: var(--brand);
+  }
+  .gu__val {
+    font-size: 0.9375rem;
+    color: var(--muted);
+  }
+  .gu__val strong {
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+  }
+  .gu__val--w strong {
+    color: var(--lime-ink);
+  }
+  @media (max-width: 900px) {
+    .gu {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .gu__head,
+    .gu__row {
+      grid-template-columns: 1fr 70px 80px;
+      padding: 14px 10px;
+      gap: 8px;
+    }
+    .gu__name :global(svg) {
+      display: none;
+    }
+    .gu__name {
+      font-size: 0.875rem;
+    }
+    .gu__val strong {
+      font-size: 1.3rem;
+    }
+    .gu__head span:not(:first-child) {
+      font-size: 0.625rem;
+    }
+  }
+</style>

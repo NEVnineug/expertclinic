@@ -1,0 +1,88 @@
+---
+import Icon from './Icon.astro';
+interface Props {
+  items: { q: string; a: string }[];
+  schema?: boolean;
+}
+const { items, schema = true } = Astro.props;
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map((i) => ({
+    '@type': 'Question',
+    name: i.q,
+    acceptedAnswer: { '@type': 'Answer', text: i.a },
+  })),
+};
+---
+
+<div class="faq">
+  {
+    items.map((i, k) => (
+      <details class="faq__item" open={k === 0} name="faq">
+        <summary>
+          <span>{i.q}</span>
+          <span class="faq__ico" aria-hidden="true">
+            <Icon name="plus" size={20} />
+          </span>
+        </summary>
+        <p>{i.a}</p>
+      </details>
+    ))
+  }
+</div>
+{schema && <script type="application/ld+json" set:html={JSON.stringify(ld)} />}
+
+<style>
+  .faq {
+    display: grid;
+    gap: 10px;
+  }
+  .faq__item {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    transition:
+      box-shadow 0.3s,
+      border-color 0.3s;
+  }
+  .faq__item[open] {
+    box-shadow: var(--shadow-sm);
+    border-color: var(--line-strong);
+  }
+  .faq__item summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 22px;
+    font-weight: 750;
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+    cursor: pointer;
+  }
+  .faq__item summary::-webkit-details-marker {
+    display: none;
+  }
+  .faq__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--bg);
+    transition: 0.3s var(--ease);
+  }
+  .faq__item[open] .faq__ico {
+    transform: rotate(45deg);
+    background: var(--lime);
+  }
+  .faq__item p {
+    padding: 0 22px 22px;
+    color: var(--muted);
+    max-width: 70ch;
+    line-height: 1.7;
+  }
+</style>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Breadcrumbs from '@/components/Breadcrumbs.astro';
+import BookingForm from '@/components/BookingForm.astro';
+import Icon from '@/components/Icon.astro';
+import photo from '@/assets/clinic/cabinet-consult.jpg';
+import { clinic } from '@/data/clinic';
+---
+
+<Base title="Онлайн-запис до стоматолога" description="Онлайн-запис на консультацію чи лікування у стоматологічній клініці ЕКСПЕРТ у Львові. Заповніть форму — адміністратор зателефонує.">
+  <section class="sp">
+    <div class="container sp__in">
+      <div class="sp__side">
+        <Breadcrumbs items={[{ label: 'Онлайн-запис' }]} />
+        <p class="eyebrow">Онлайн-реєстрація</p>
+        <h1 class="h1">Запис на візит</h1>
+        <p class="lead">Заповніть форму, щоб записатися на консультацію, — і наш адміністратор зв’яжеться з вами.</p>
+        <div class="sp__call">
+          <p>Не готові чекати? Просто зателефонуйте:</p>
+          <a href={clinic.phone.href} class="btn btn--ghost btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+        </div>
+        <div class="media sp__photo">
+          <Image src={photo} alt="Кабінет клініки ЕКСПЕРТ" widths={[480, 800]} sizes="(max-width: 960px) 100vw, 40vw" />
+        </div>
+      </div>
+      <div class="card sp__form">
+        <BookingForm id="send" source="send" />
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sp {
+    padding-block: clamp(28px, 4vw, 48px) var(--section);
+    background: radial-gradient(60% 80% at 100% 0%, var(--sky) 0%, transparent 70%);
+  }
+  .sp__in {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .sp__side {
+    display: grid;
+    gap: 20px;
+    justify-items: start;
+  }
+  .sp__call {
+    display: grid;
+    gap: 10px;
+    justify-items: start;
+    color: var(--muted);
+  }
+  .sp__photo {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    margin-top: 12px;
+  }
+  .sp__form {
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 960px) {
+    .sp__in {
+      grid-template-columns: 1fr;
+    }
+    .sp__photo {
+      display: none;
+    }
+  }
+</style>

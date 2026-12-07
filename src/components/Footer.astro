@@ -1,0 +1,261 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import mark from '@/assets/brand/mark.png';
+import { clinic, mapsLink } from '@/data/clinic';
+import { services, serviceHref } from '@/data/services';
+const year = new Date().getFullYear();
+---
+
+<footer class="ftr">
+  <div class="container">
+    <div class="ftr__cta">
+      <div>
+        <p class="ftr__cta-title">Готові до здорової усмішки?</p>
+        <p class="ftr__cta-sub">Запишіться онлайн або зателефонуйте — адміністратор підбере зручний час.</p>
+      </div>
+      <div class="ftr__cta-actions">
+        <button type="button" class="btn btn--lime btn--lg" data-book>Записатися на візит</button>
+        <a href={clinic.phone.href} class="btn btn--ghost-light btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+      </div>
+    </div>
+
+    <div class="ftr__grid">
+      <div class="ftr__brand">
+        <a href="/" class="ftr__logo">
+          <Image src={mark} alt="" width={52} height={52} />
+          <span><strong>ЕКСПЕРТ</strong><small>Стоматологічна клініка</small></span>
+        </a>
+        <p>{clinic.tagline} Лікарі з досвідом понад 10 років, найновіше обладнання та найкращі матеріали.</p>
+        <div class="ftr__social">
+          <a href={clinic.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"
+            ><Icon name="instagram" size={20} /></a
+          >
+          <a href={clinic.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"
+            ><Icon name="facebook" size={20} /></a
+          >
+          <a href={clinic.messengers.viber} aria-label="Viber"><Icon name="viber" size={20} /></a>
+          <a href={clinic.messengers.whatsapp} target="_blank" rel="noopener" aria-label="WhatsApp"
+            ><Icon name="whatsapp" size={20} /></a
+          >
+        </div>
+      </div>
+
+      <nav class="ftr__col" aria-label="Послуги">
+        <p class="ftr__h">Послуги</p>
+        <ul role="list">
+          {
+            services.map((s) => (
+              <li>
+                <a href={serviceHref(s.id)}>{s.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <nav class="ftr__col" aria-label="Пацієнтам">
+        <p class="ftr__h">Пацієнтам</p>
+        <ul role="list">
+          <li><a href="/price">Ціни</a></li>
+          <li><a href="/team">Лікарі</a></li>
+          <li><a href="/work">Наші роботи</a></li>
+          <li><a href="/expertkids">ЕКСПЕРТ Діти</a></li>
+          <li><a href="/strachova">Лікування за страховкою</a></li>
+          <li><a href="/service#guarantee">Гарантії</a></li>
+          <li><a href="/blog">Блог</a></li>
+          <li><a href="/publichnaia-oferta">Публічний договір-оферта</a></li>
+        </ul>
+      </nav>
+
+      <div class="ftr__col">
+        <p class="ftr__h">Контакти</p>
+        <ul role="list" class="ftr__contacts">
+          <li>
+            <Icon name="phone" size={18} /><a href={clinic.phone.href}>{clinic.phone.display}</a>
+          </li>
+          <li>
+            <Icon name="mail" size={18} /><a href={`mailto:${clinic.email}`}>{clinic.email}</a>
+          </li>
+          {
+            clinic.locations.map((l) => (
+              <li>
+                <Icon name="map-pin" size={18} />
+                <a href={mapsLink(l.mapQuery)} target="_blank" rel="noopener">
+                  м. Львів, {l.address}
+                </a>
+              </li>
+            ))
+          }
+          <li>
+            <Icon name="clock" size={18} />
+            <span>
+              {
+                clinic.hours.map((h) => (
+                  <>
+                    {h.days}: {h.time}
+                    <br />
+                  </>
+                ))
+              }
+            </span>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="ftr__bottom">
+      <p>© {clinic.foundedYear}–{year} {clinic.legalName}. Код ЄДРПОУ {clinic.edrpou}.</p>
+      <p>{clinic.license}.</p>
+      <p>Використання матеріалів сайту — лише за погодженням.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .ftr {
+    background: var(--night);
+    color: #9fb0bf;
+    padding-top: clamp(48px, 7vw, 88px);
+    padding-bottom: 32px;
+    font-size: 0.9375rem;
+  }
+  .ftr__cta {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 28px;
+    padding: clamp(28px, 4vw, 48px);
+    border-radius: var(--radius-lg);
+    background:
+      radial-gradient(120% 140% at 100% 0%, rgb(46 144 205 / 0.45), transparent 55%),
+      radial-gradient(90% 120% at 0% 100%, rgb(182 218 78 / 0.22), transparent 60%),
+      var(--night-2);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .ftr__cta-title {
+    color: #fff;
+    font-size: clamp(1.6rem, 3vw, 2.4rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .ftr__cta-sub {
+    margin-top: 8px;
+    color: #b6c4d0;
+  }
+  .ftr__cta-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .ftr__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr 1.3fr;
+    gap: 40px;
+    padding-block: clamp(48px, 6vw, 72px);
+  }
+  .ftr__logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+    color: #fff;
+  }
+  .ftr__logo strong {
+    display: block;
+    font-size: 1.35rem;
+    letter-spacing: 0.02em;
+    font-weight: 800;
+  }
+  .ftr__logo small {
+    display: block;
+    font-size: 0.8125rem;
+    color: #9fb0bf;
+  }
+  .ftr__brand > p {
+    margin-top: 18px;
+    max-width: 36ch;
+    line-height: 1.65;
+  }
+  .ftr__social {
+    display: flex;
+    gap: 8px;
+    margin-top: 22px;
+  }
+  .ftr__social a {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    color: #dbe4eb;
+    transition: 0.2s;
+  }
+  .ftr__social a:hover {
+    background: var(--lime);
+    border-color: var(--lime);
+    color: var(--ink);
+  }
+  .ftr__h {
+    color: #fff;
+    font-weight: 800;
+    margin-bottom: 16px;
+    font-size: 1rem;
+  }
+  .ftr__col ul {
+    display: grid;
+    gap: 10px;
+  }
+  .ftr__col a {
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .ftr__col a:hover {
+    color: var(--lime);
+  }
+  .ftr__contacts li {
+    display: grid;
+    grid-template-columns: 18px 1fr;
+    gap: 12px;
+    align-items: start;
+  }
+  .ftr__contacts :global(svg) {
+    color: var(--lime);
+    margin-top: 3px;
+  }
+  .ftr__contacts a,
+  .ftr__contacts span {
+    color: #dbe4eb;
+    word-break: break-word;
+  }
+  .ftr__bottom {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 28px;
+    padding-top: 24px;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+    font-size: 0.8125rem;
+    color: #7f92a3;
+  }
+  @media (max-width: 1024px) {
+    .ftr__grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (max-width: 640px) {
+    .ftr__grid {
+      grid-template-columns: 1fr;
+      gap: 32px;
+    }
+    .ftr__cta-actions,
+    .ftr__cta-actions :global(.btn) {
+      width: 100%;
+    }
+    .ftr {
+      padding-bottom: 110px;
+    }
+  }
+</style>

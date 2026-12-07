@@ -1,0 +1,885 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import ServiceCard from '@/components/ServiceCard.astro';
+import DoctorCard from '@/components/DoctorCard.astro';
+import CaseCard from '@/components/CaseCard.astro';
+import Lightbox from '@/components/Lightbox.astro';
+import Guarantee from '@/components/Guarantee.astro';
+import Faq from '@/components/Faq.astro';
+import Locations from '@/components/Locations.astro';
+import BookingForm from '@/components/BookingForm.astro';
+import PriceTable from '@/components/PriceTable.astro';
+
+import reception from '@/assets/clinic/reception.jpg';
+import consult from '@/assets/clinic/cabinet-consult.jpg';
+import operating from '@/assets/clinic/operating.jpg';
+import microscope from '@/assets/clinic/cabinet-microscope.jpg';
+import kidsHero from '@/assets/kids/hero.jpg';
+import kidsLesson from '@/assets/kids/group-4.jpg';
+
+import { clinic } from '@/data/clinic';
+import { services } from '@/data/services';
+import { doctors } from '@/data/team';
+import { cases } from '@/data/cases';
+import { faq, insurers } from '@/data/faq';
+import { pickPrices } from '@/data/prices';
+
+const featuredCases = [13, 12, 2, 5, 6, 14].map((n) => cases.find((c) => c.n === n)!);
+const popular = pickPrices([
+  'Консультація і огляд лікаря-стоматолога дитячого, терапевта, пародонтолога',
+  'Професійна гігієна порожнини рота (незначна кількість відкладень)',
+  'Пломба з фотополімеру Gradia GC (поверхневий карієс)',
+  'Відбілювання зубів',
+  'Керамічні вініри і коронки з плечовою масою на фронтальних зубах',
+  'Суцільнокерамічна коронка на основі цирконію',
+  'Імплантація',
+  'Хірургічне видалення зуба мудрості (8-го зуба)',
+]);
+
+const why = [
+  {
+    icon: 'layers',
+    title: 'Повний спектр послуг',
+    text: 'Все в одній клініці: від профілактики до складних тотальних реабілітацій, імплантації та лікування уві сні.',
+  },
+  {
+    icon: 'wallet',
+    title: 'Оплата за результат',
+    text: 'Ви платите за те, що отримуєте, — здорову, красиву усмішку. Усі ціни прозорі й розраховані наперед.',
+  },
+  {
+    icon: 'heart-handshake',
+    title: 'Клініка для всієї сім’ї',
+    text: 'Від перших зубчиків дітей до лікування дорослих — професійний догляд на кожному етапі життя.',
+  },
+  {
+    icon: 'shield-check',
+    title: 'Якість та надійність',
+    text: 'Індивідуальний план для кожного пацієнта, передові методики та гарантія на роботу до 3 років.',
+  },
+];
+---
+
+<Base
+  title="Стоматологічна клініка ЕКСПЕРТ у Львові — лікування, імплантація, вініри"
+  description="Стоматологія ЕКСПЕРТ у Львові: лікування зубів під мікроскопом, імплантація, керамічні вініри, протезування, ортодонтія, дитяча стоматологія та лікування уві сні. Дві клініки, лікарі з досвідом понад 10 років."
+>
+  <!-- HERO -->
+  <section class="hero">
+    <div class="container hero__in">
+      <div class="hero__text">
+        <p class="eyebrow">Стоматологічна клініка у Львові · з {clinic.foundedYear} року</p>
+        <h1 class="h1 hero__title">
+          Експертна стоматологія <span class="hl">для всієї сім’ї</span>
+        </h1>
+        <p class="lead hero__lead">
+          Лікарі з досвідом понад 10 років, дві зручні локації, найновіше обладнання та найкращі матеріали —
+          від профілактики до складних тотальних реабілітацій.
+        </p>
+        <div class="hero__actions">
+          <button type="button" class="btn btn--lg" data-book>
+            Записатися на візит <Icon name="arrow-right" />
+          </button>
+          <a href="/price" class="btn btn--ghost btn--lg">Ціни на послуги</a>
+        </div>
+        <ul class="hero__trust" role="list">
+          <li><Icon name="wallet" size={20} />Ціни наперед, без несподіванок</li>
+          <li><Icon name="shield-check" size={20} />Гарантія до 3 років</li>
+          <li><Icon name="file-text" size={20} />Лікування за страховкою</li>
+        </ul>
+      </div>
+
+      <div class="hero__visual">
+        <div class="hero__img media">
+          <Image
+            src={reception}
+            alt="Рецепція стоматологічної клініки ЕКСПЕРТ у Львові"
+            widths={[560, 800, 1100, 1400]}
+            sizes="(max-width: 960px) 100vw, 52vw"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </div>
+        <div class="hero__float hero__float--status" data-open-status>
+          <span class="dot"></span>
+          <div>
+            <p data-open-text>Пн–Пт 9:00–21:00 · Сб 9:00–16:00</p>
+            <a href={clinic.phone.href}>{clinic.phone.display}</a>
+          </div>
+        </div>
+        <div class="hero__float hero__float--team">
+          <div class="hero__faces">
+            {
+              doctors.slice(0, 4).map((d) => (
+                <Image src={d.photo} alt="" width={88} height={88} class="hero__face" />
+              ))
+            }
+          </div>
+          <p><strong>{doctors.length} лікарів-експертів</strong><span>досвід від 10 до 18 років</span></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="container">
+      <ul class="stats" role="list">
+        <li><strong>10+</strong><span>років досвіду наших лікарів</span></li>
+        <li><strong>2</strong><span>клініки у Львові</span></li>
+        <li><strong>9</strong><span>напрямів стоматології в одній клініці</span></li>
+        <li><strong>{cases.length}</strong><span>задокументованих кейсів «до / після»</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- SERVICES -->
+  <section class="section" aria-labelledby="services-h">
+    <div class="container">
+      <div class="sh sh--row">
+        <div class="stack" style="--stack:14px">
+          <p class="eyebrow">Послуги клініки</p>
+          <h2 class="h2" id="services-h">Усе для здоров’я та краси усмішки</h2>
+        </div>
+        <p class="lead">
+          Висококваліфіковані послуги на сучасному обладнанні. Матеріали провідних виробників Німеччини, Італії та
+          Японії.
+        </p>
+      </div>
+      <div class="grid grid-3">
+        {services.map((s, i) => <ServiceCard service={s} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- WHY -->
+  <section class="section section--night why" aria-labelledby="why-h">
+    <div class="container why__in">
+      <div class="why__media" data-reveal>
+        <div class="media why__m1">
+          <Image src={consult} alt="Консультація пацієнтки в кабінеті" widths={[400, 700]} sizes="(max-width: 900px) 60vw, 26vw" />
+        </div>
+        <div class="media why__m2">
+          <Image src={operating} alt="Операційна клініки ЕКСПЕРТ" widths={[400, 700]} sizes="(max-width: 900px) 45vw, 20vw" />
+        </div>
+        <div class="media why__m3">
+          <Image src={microscope} alt="Робота лікаря з операційним мікроскопом" widths={[400, 700]} sizes="(max-width: 900px) 45vw, 20vw" />
+        </div>
+      </div>
+      <div class="why__text">
+        <p class="eyebrow">Чому ЕКСПЕРТ</p>
+        <h2 class="h2" id="why-h">Лікар — не лише професія, а справжнє покликання</h2>
+        <p class="lead">
+          Цей зв’язок із пацієнтами відбивається в увазі до деталей та найвищому рівні обслуговування. Ми — експерти,
+          що дбають про вашу усмішку.
+        </p>
+        <ul class="why__list" role="list">
+          {
+            why.map((w, i) => (
+              <li data-reveal style={`--d:${i * 0.07}s`}>
+                <span class="why__ico">
+                  <Icon name={w.icon} size={22} />
+                </span>
+                <div>
+                  <h3>{w.title}</h3>
+                  <p>{w.text}</p>
+                </div>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CASES -->
+  <section class="section" aria-labelledby="cases-h">
+    <div class="container">
+      <div class="sh sh--row">
+        <div class="stack" style="--stack:14px">
+          <p class="eyebrow">Наші роботи</p>
+          <h2 class="h2" id="cases-h">Результати, які говорять самі за себе</h2>
+        </div>
+        <a href="/work" class="btn btn--ghost">Усі {cases.length} кейсів <Icon name="arrow-right" /></a>
+      </div>
+      <div class="grid grid-3">
+        {featuredCases.map((c, i) => <CaseCard item={c} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- TEAM -->
+  <section class="section section--white" aria-labelledby="team-h">
+    <div class="container">
+      <div class="sh sh--row">
+        <div class="stack" style="--stack:14px">
+          <p class="eyebrow">ЕКСПЕРТ команда</p>
+          <h2 class="h2" id="team-h">Лікарі, яким довіряють</h2>
+        </div>
+        <div class="team-nav">
+          <a href="/team" class="btn btn--ghost">Уся команда</a>
+          <button class="round-btn" type="button" data-scroll="-1" aria-label="Попередні"><Icon name="arrow-left" /></button>
+          <button class="round-btn" type="button" data-scroll="1" aria-label="Наступні"><Icon name="arrow-right" /></button>
+        </div>
+      </div>
+      <div class="rail" data-rail>
+        {doctors.map((d, i) => <DoctorCard member={d} index={i} />)}
+      </div>
+    </div>
+  </section>
+
+  <!-- KIDS -->
+  <section class="section" aria-labelledby="kids-h">
+    <div class="container">
+      <div class="kids" data-reveal>
+        <div class="kids__media">
+          <Image src={kidsHero} alt="Усміхнений хлопчик" widths={[500, 800, 1100]} sizes="(max-width: 900px) 100vw, 50vw" />
+          <div class="kids__sticker">
+            <Image src={kidsLesson} alt="Групове заняття для дітей у клініці" width={240} height={240} />
+          </div>
+        </div>
+        <div class="kids__text">
+          <p class="eyebrow">ЕКСПЕРТ Діти</p>
+          <h2 class="h2" id="kids-h">Перший візит до стоматолога — без сліз і страху</h2>
+          <p class="lead">
+            Лікування маленьких пацієнтів — наша турбота і велика гордість. Подаруйте дитині приємні спогади замість
+            тяжких.
+          </p>
+          <ul class="ticks" role="list">
+            <li><Icon name="check" size={18} stroke={2.5} />Групові заняття-знайомства для 5 дітей</li>
+            <li><Icon name="check" size={18} stroke={2.5} />Адаптаційні візити перед лікуванням</li>
+            <li><Icon name="check" size={18} stroke={2.5} />Лікування уві сні під наглядом анестезіолога</li>
+            <li><Icon name="check" size={18} stroke={2.5} />Улюблений мультик під час лікування</li>
+          </ul>
+          <div class="hero__actions">
+            <a href="/expertkids" class="btn btn--lime">Детальніше для батьків <Icon name="arrow-right" /></a>
+            <button type="button" class="btn btn--ghost" data-book="Дитина">Записати дитину</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GUARANTEE -->
+  <section class="section section--sky">
+    <div class="container">
+      <Guarantee />
+    </div>
+  </section>
+
+  <!-- PRICES + INSURANCE -->
+  <section class="section" aria-labelledby="prices-h">
+    <div class="container pi">
+      <div class="pi__prices card">
+        <div class="sh" style="margin-bottom:12px">
+          <p class="eyebrow">Ціни</p>
+          <h2 class="h2" id="prices-h">Прозора вартість</h2>
+          <p class="muted">Популярні послуги. Остаточну вартість лікар розрахує на консультації — до початку лікування.</p>
+        </div>
+        <PriceTable items={popular} compact />
+        <a href="/price" class="btn btn--block" style="margin-top:20px">Повний прайс-лист <Icon name="arrow-right" /></a>
+      </div>
+      <div class="pi__ins">
+        <div class="pi__ins-card">
+          <Icon name="file-text" size={28} />
+          <h3 class="h3">Лікування за страховкою</h3>
+          <p>
+            Співпрацюємо з провідними страховими компаніями за програмами ДМС. Ви отримуєте послугу — фінансові питання ми
+            узгоджуємо самостійно.
+          </p>
+          <ul role="list" class="pi__list">
+            {insurers.map((i) => <li>{i.replace(/^Страхов(а|ий) (компанія|група) /, '')}</li>)}
+          </ul>
+          <a href="/strachova" class="link-arrow">Як це працює <Icon name="arrow-right" /></a>
+        </div>
+        <div class="pi__note">
+          <Icon name="badge-check" size={28} />
+          <div>
+            <h3>Оплата за результат</h3>
+            <p>Усі ціни прозорі й розраховані наперед, щоб ви могли планувати витрати без турбот.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="section section--white" aria-labelledby="faq-h">
+    <div class="container faqwrap">
+      <div class="faqwrap__head">
+        <p class="eyebrow">Питання та відповіді</p>
+        <h2 class="h2" id="faq-h">Часті запитання</h2>
+        <p class="lead">Не знайшли відповіді? Зателефонуйте — адміністратор охоче проконсультує.</p>
+        <a href={clinic.phone.href} class="btn btn--ghost"><Icon name="phone" />{clinic.phone.display}</a>
+      </div>
+      <Faq items={faq} />
+    </div>
+  </section>
+
+  <!-- BOOKING -->
+  <section class="section" id="booking" aria-labelledby="booking-h">
+    <div class="container">
+      <div class="book">
+        <div class="book__intro">
+          <p class="eyebrow">Онлайн-запис</p>
+          <h2 class="h2" id="booking-h">Запишіться на візит</h2>
+          <p class="lead">Заповніть форму — адміністратор зв’яжеться з вами та підбере зручний час.</p>
+          <ul class="book__contacts" role="list">
+            <li>
+              <Icon name="phone" />
+              <div><span>Телефон</span><a href={clinic.phone.href}>{clinic.phone.display}</a></div>
+            </li>
+            <li>
+              <Icon name="mail" />
+              <div><span>E-mail</span><a href={`mailto:${clinic.email}`}>{clinic.email}</a></div>
+            </li>
+            <li>
+              <Icon name="clock" />
+              <div><span>Графік</span><p>Пн–Пт 9:00–21:00, Сб 9:00–16:00</p></div>
+            </li>
+          </ul>
+        </div>
+        <div class="book__form card">
+          <BookingForm id="home" source="home" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--white" aria-labelledby="loc-h" style="padding-top:var(--section)">
+    <div class="container">
+      <div class="sh sh--row">
+        <div class="stack" style="--stack:14px">
+          <p class="eyebrow">Як нас знайти</p>
+          <h2 class="h2" id="loc-h">Дві клініки у Львові</h2>
+        </div>
+        <a href="/contact" class="link-arrow">Усі контакти <Icon name="arrow-right" /></a>
+      </div>
+      <Locations />
+    </div>
+  </section>
+
+  <Lightbox />
+</Base>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-scroll]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const rail = document.querySelector<HTMLElement>('[data-rail]');
+      if (!rail) return;
+      const card = rail.firstElementChild as HTMLElement;
+      rail.scrollBy({ left: Number(b.dataset.scroll) * (card.offsetWidth + 20) * 2, behavior: 'smooth' });
+    }),
+  );
+</script>
+
+<style>
+  /* hero */
+  .hero {
+    position: relative;
+    padding-top: clamp(28px, 5vw, 64px);
+    padding-bottom: clamp(48px, 6vw, 80px);
+    background:
+      radial-gradient(50% 60% at 95% 10%, var(--sky) 0%, transparent 70%),
+      radial-gradient(40% 50% at 0% 90%, var(--lime-tint) 0%, transparent 70%);
+  }
+  .hero__in {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .hero__text {
+    display: grid;
+    gap: 24px;
+    justify-items: start;
+  }
+  .hero__title {
+    max-width: 13ch;
+  }
+  .hero__lead {
+    max-width: 52ch;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+  .hero__trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 22px;
+    margin-top: 6px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--ink-2);
+  }
+  .hero__trust li {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .hero__trust :global(svg) {
+    color: var(--lime-ink);
+  }
+  .hero__visual {
+    position: relative;
+  }
+  .hero__img {
+    aspect-ratio: 5 / 4.4;
+    border-radius: 40px;
+    box-shadow: var(--shadow-lg);
+  }
+  .hero__float {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 18px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.94);
+    backdrop-filter: blur(12px);
+    box-shadow: var(--shadow);
+    font-size: 0.875rem;
+    animation: float 6s ease-in-out infinite;
+  }
+  .hero__float--status {
+    top: 28px;
+    left: -28px;
+  }
+  .hero__float--status p {
+    font-weight: 700;
+  }
+  .hero__float--status a {
+    color: var(--brand);
+    font-weight: 800;
+    text-decoration: none;
+  }
+  .hero__float--team {
+    right: -20px;
+    bottom: 32px;
+    animation-delay: -3s;
+  }
+  .hero__float--team p {
+    display: grid;
+    line-height: 1.3;
+  }
+  .hero__float--team span {
+    color: var(--muted);
+  }
+  .hero__faces {
+    display: flex;
+  }
+  .hero__faces :global(.hero__face) {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 15%;
+    border: 2.5px solid #fff;
+    margin-left: -10px;
+    background: var(--sky);
+  }
+  .hero__faces :global(.hero__face:first-child) {
+    margin-left: 0;
+  }
+  @keyframes float {
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    margin-top: clamp(40px, 6vw, 72px);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+  }
+  .stats li {
+    display: grid;
+    gap: 4px;
+    padding: clamp(20px, 3vw, 32px);
+  }
+  .stats li + li {
+    border-left: 1px solid var(--line);
+  }
+  .stats strong {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--brand);
+  }
+  .stats span {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+  @media (max-width: 960px) {
+    .hero__in {
+      grid-template-columns: 1fr;
+    }
+    .hero__float--status {
+      left: 12px;
+      top: 12px;
+    }
+    .hero__float--team {
+      right: 12px;
+      bottom: 12px;
+    }
+    .stats {
+      grid-template-columns: 1fr 1fr;
+    }
+    .stats li:nth-child(3) {
+      border-left: 0;
+    }
+    .stats li:nth-child(n + 3) {
+      border-top: 1px solid var(--line);
+    }
+  }
+  @media (max-width: 560px) {
+    .hero__actions :global(.btn) {
+      width: 100%;
+    }
+    .hero__float--team {
+      display: none;
+    }
+    .hero__img {
+      border-radius: 28px;
+    }
+  }
+
+  /* why */
+  .why__in {
+    display: grid;
+    grid-template-columns: 1fr 1.05fr;
+    gap: clamp(40px, 6vw, 88px);
+    align-items: center;
+  }
+  .why__text {
+    display: grid;
+    gap: 20px;
+  }
+  .why__text .h2 {
+    color: #fff;
+  }
+  .why__media {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    grid-template-rows: 1fr 1fr;
+    gap: 14px;
+    height: clamp(420px, 48vw, 600px);
+  }
+  .why__m1 {
+    grid-row: span 2;
+  }
+  .why__list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .why__list li {
+    display: grid;
+    gap: 14px;
+    padding: 22px;
+    border-radius: 20px;
+    background: rgb(255 255 255 / 0.04);
+    border: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .why__list h3 {
+    color: #fff;
+    font-size: 1.0625rem;
+    margin-bottom: 6px;
+  }
+  .why__list p {
+    font-size: 0.9375rem;
+    color: #a8b7c4;
+    line-height: 1.55;
+  }
+  .why__ico {
+    display: grid;
+    place-items: center;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    background: var(--lime);
+    color: var(--ink);
+  }
+  @media (max-width: 900px) {
+    .why__in {
+      grid-template-columns: 1fr;
+    }
+    .why__media {
+      order: 2;
+      height: 360px;
+    }
+  }
+  @media (max-width: 560px) {
+    .why__list {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* team rail */
+  .team-nav {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .round-btn {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    cursor: pointer;
+    transition: 0.2s;
+  }
+  .round-btn:hover {
+    background: var(--ink);
+    color: #fff;
+    border-color: var(--ink);
+  }
+  .rail {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: minmax(250px, calc((100% - 60px) / 4));
+    gap: 20px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 12px;
+    scrollbar-width: thin;
+  }
+  .rail > :global(*) {
+    scroll-snap-align: start;
+  }
+  @media (max-width: 760px) {
+    .round-btn {
+      display: none;
+    }
+    .rail {
+      grid-auto-columns: 72%;
+      margin-inline: calc(var(--gutter) * -1);
+      padding-inline: var(--gutter);
+      scroll-padding-inline: var(--gutter);
+    }
+  }
+
+  /* kids */
+  .kids {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    background: var(--lime-tint);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+  }
+  .kids__media {
+    position: relative;
+    min-height: 420px;
+  }
+  .kids__media > :global(img) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 70% 50%;
+  }
+  .kids__sticker {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    width: 150px;
+    height: 150px;
+    padding: 6px;
+    background: #fff;
+    border-radius: 24px;
+    transform: rotate(4deg);
+    box-shadow: var(--shadow);
+  }
+  .kids__sticker :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 18px;
+  }
+  .kids__text {
+    display: grid;
+    align-content: center;
+    gap: 20px;
+    padding: clamp(28px, 5vw, 64px);
+  }
+  .ticks {
+    display: grid;
+    gap: 10px;
+  }
+  .ticks li {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    font-weight: 600;
+  }
+  .ticks :global(svg) {
+    flex: none;
+    margin-top: 3px;
+    color: var(--lime-ink);
+  }
+  @media (max-width: 900px) {
+    .kids {
+      grid-template-columns: 1fr;
+    }
+    .kids__media {
+      min-height: 300px;
+    }
+  }
+
+  /* prices + insurance */
+  .pi {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+  .pi__prices {
+    padding: clamp(24px, 4vw, 44px);
+    border-radius: var(--radius-lg);
+  }
+  .pi__ins {
+    display: grid;
+    gap: 24px;
+  }
+  .pi__ins-card {
+    display: grid;
+    gap: 14px;
+    padding: clamp(24px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+    background: var(--night);
+    color: #b6c4d0;
+  }
+  .pi__ins-card > :global(svg) {
+    color: var(--lime);
+  }
+  .pi__ins-card h3 {
+    color: #fff;
+  }
+  .pi__ins-card .link-arrow {
+    color: var(--lime);
+  }
+  .pi__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .pi__list li {
+    padding: 7px 12px;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.14);
+    color: #fff;
+    font-weight: 650;
+    font-size: 0.875rem;
+  }
+  .pi__note {
+    display: flex;
+    gap: 16px;
+    padding: 28px;
+    border-radius: var(--radius-lg);
+    background: var(--lime);
+  }
+  .pi__note h3 {
+    font-size: 1.125rem;
+    margin-bottom: 6px;
+  }
+  .pi__note p {
+    color: var(--ink-2);
+    font-size: 0.9375rem;
+  }
+  .pi__note :global(svg) {
+    flex: none;
+  }
+  @media (max-width: 960px) {
+    .pi {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* faq */
+  .faqwrap {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .faqwrap__head {
+    position: sticky;
+    top: calc(var(--header-h) + 60px);
+    display: grid;
+    gap: 18px;
+    justify-items: start;
+  }
+  @media (max-width: 900px) {
+    .faqwrap {
+      grid-template-columns: 1fr;
+    }
+    .faqwrap__head {
+      position: static;
+    }
+  }
+
+  /* booking */
+  .book {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .book__intro {
+    display: grid;
+    gap: 20px;
+  }
+  .book__contacts {
+    display: grid;
+    gap: 14px;
+    margin-top: 12px;
+  }
+  .book__contacts li {
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    padding: 16px 18px;
+    border-radius: 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+  }
+  .book__contacts li > :global(svg) {
+    flex: none;
+    color: var(--brand);
+  }
+  .book__contacts span {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .book__contacts a,
+  .book__contacts p {
+    font-weight: 750;
+    text-decoration: none;
+    word-break: break-word;
+  }
+  .book__form {
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow);
+  }
+  @media (max-width: 960px) {
+    .book {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

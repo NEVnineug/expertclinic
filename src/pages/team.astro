@@ -1,0 +1,119 @@
+---
+import { Image } from 'astro:assets';
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import DoctorCard from '@/components/DoctorCard.astro';
+import CtaBand from '@/components/CtaBand.astro';
+import team5 from '@/assets/clinic/team-masks.jpg';
+import { team, doctors, yearsWord } from '@/data/team';
+
+const staff = team.filter((m) => !m.doctor);
+---
+
+<Base
+  title="Лікарі клініки ЕКСПЕРТ — команда стоматологів у Львові"
+  description="Команда стоматологічної клініки ЕКСПЕРТ: терапевти, хірурги-імплантологи, ортопеди. Досвід від 10 до 18 років, лікар вищої категорії."
+  image={team5}
+>
+  <PageHero
+    eyebrow="ЕКСПЕРТ команда"
+    title="Лікар — не лише професія, а справжнє покликання"
+    lead="Принциповий погляд клініки на професію лікаря відображається в увазі до деталей та найвищому рівні обслуговування. Знайомтеся з людьми, які дбатимуть про вашу усмішку."
+    image={team5}
+    imageAlt="Лікарі клініки ЕКСПЕРТ у масках дивляться на пацієнта"
+    crumbs={[{ label: 'Лікарі' }]}
+  >
+    <button type="button" class="btn btn--lg" data-book>Записатися на прийом</button>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <div class="sh">
+        <p class="eyebrow">Лікарі</p>
+        <h2 class="h2">Стоматологи</h2>
+      </div>
+      <div class="grid grid-3 team-grid">
+        {doctors.map((d, i) => <DoctorCard member={d} index={i} />)}
+      </div>
+
+      <div class="sh" style="margin-top:clamp(56px,8vw,96px)">
+        <p class="eyebrow">Турбота на кожному етапі</p>
+        <h2 class="h2">Медсестри та адміністрація</h2>
+      </div>
+      <ul class="staff" role="list">
+        {
+          staff.map((m) => (
+            <li data-reveal>
+              <a href={`/${m.slug}`}>
+                <Image src={m.photo} alt={m.name} width={160} height={160} />
+                <span>
+                  <strong>{m.name}</strong>
+                  {m.role}
+                  <small>Досвід — {m.experience} {yearsWord(m.experience)}</small>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <section class="section" style="padding-top:0">
+    <div class="container"><CtaBand title="Оберіть лікаря — або довіртеся нам" text="Адміністратор підбере спеціаліста саме під ваш запит." /></div>
+  </section>
+</Base>
+
+<style>
+  @media (min-width: 1025px) {
+    .team-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .staff {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+  .staff a {
+    display: flex;
+    gap: 18px;
+    align-items: center;
+    padding: 16px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    transition: 0.3s var(--ease);
+  }
+  .staff a:hover {
+    box-shadow: var(--shadow);
+    transform: translateY(-2px);
+  }
+  .staff :global(img) {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    object-fit: cover;
+    object-position: 50% 15%;
+    flex: none;
+    background: var(--sky);
+  }
+  .staff strong {
+    display: block;
+    color: var(--ink);
+    font-size: 1.0625rem;
+  }
+  .staff small {
+    display: block;
+    margin-top: 2px;
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 1024px) {
+    .staff {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

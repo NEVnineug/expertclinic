@@ -1,0 +1,126 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Icon from '@/components/Icon.astro';
+import raw from '@/content/oferta.txt?raw';
+
+// Текст договору зберігається дослівно в src/content/oferta.txt; тут лише розмітка.
+const lines = raw
+  .split('\n')
+  .map((l) => l.trim())
+  .filter(Boolean);
+const [first, ...rest] = lines;
+const place = first.replace(/\.{3,}/, '·').replace(/\s+/g, ' ');
+
+type Block = { type: 'h' | 'p' | 'sub'; text: string; id?: string };
+const blocks: Block[] = rest.map((t) => {
+  const h = t.match(/^(\d+)\.\s+([^a-zа-яіїєґ]+)$/u);
+  if (h) return { type: 'h', text: t, id: `s${h[1]}` };
+  if (/^\d+\.\d+\.\d+\./.test(t)) return { type: 'sub', text: t };
+  return { type: 'p', text: t };
+});
+const toc = blocks.filter((b) => b.type === 'h');
+const pretty = (t: string) => t.replace(/^(\d+)\.\s+/, '$1. ').toLowerCase().replace(/^(\d+\. )(.)/, (_, a, b) => a + b.toUpperCase());
+---
+
+<Base title="Публічний договір-оферта" description="Публічний договір-оферта про надання стоматологічних послуг ТзОВ «Стоматологічна клініка ЕКСПЕРТ».">
+  <PageHero eyebrow="Документи" title="Публічний договір-оферта" lead="Про надання стоматологічних послуг" crumbs={[{ label: 'Договір-оферта' }]} />
+  <section class="section" style="padding-top:0">
+    <div class="container of">
+      <nav class="of__toc" aria-label="Зміст договору">
+        <p class="of__toc-h">Зміст</p>
+        <ol role="list">
+          {toc.map((h) => <li><a href={`#${h.id}`}>{pretty(h.text)}</a></li>)}
+        </ol>
+        <button type="button" class="btn btn--ghost btn--sm" onclick="window.print()"><Icon name="download" size={18} />Зберегти / друкувати</button>
+      </nav>
+      <div class="of__doc card">
+        <p class="of__place">{place}</p>
+        <div class="prose">
+          {
+            blocks.map((b) =>
+              b.type === 'h' ? (
+                <h2 id={b.id}>{pretty(b.text)}</h2>
+              ) : b.type === 'sub' ? (
+                <p class="of__sub">{b.text}</p>
+              ) : (
+                <p>{b.text}</p>
+              ),
+            )
+          }
+        </div>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .of {
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: clamp(24px, 4vw, 56px);
+    align-items: start;
+  }
+  .of__toc {
+    position: sticky;
+    top: calc(var(--header-h) + 56px);
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .of__toc-h {
+    font-weight: 800;
+  }
+  .of__toc ol {
+    display: grid;
+    gap: 4px;
+    font-size: 0.9375rem;
+  }
+  .of__toc a {
+    color: var(--muted);
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .of__toc a:hover {
+    color: var(--brand);
+  }
+  .of__doc {
+    padding: clamp(24px, 5vw, 64px);
+    border-radius: var(--radius-lg);
+    font-size: 1rem;
+  }
+  .of__place {
+    font-weight: 700;
+    color: var(--muted);
+    margin-bottom: 24px;
+  }
+  .of__doc .prose {
+    max-width: 78ch;
+  }
+  .of__doc h2 {
+    scroll-margin-top: calc(var(--header-h) + 60px);
+  }
+  .of__sub {
+    padding-left: 1.25em;
+  }
+  @media (max-width: 960px) {
+    .of {
+      grid-template-columns: 1fr;
+    }
+    .of__toc {
+      position: static;
+    }
+  }
+  @media print {
+    :global(header),
+    :global(footer),
+    :global(.mbar),
+    .of__toc,
+    :global(.ph) {
+      display: none !important;
+    }
+    .of {
+      display: block;
+    }
+  }
+</style>

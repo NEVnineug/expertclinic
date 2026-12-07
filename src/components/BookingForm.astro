@@ -1,0 +1,290 @@
+---
+import Icon from './Icon.astro';
+import { clinic } from '@/data/clinic';
+
+interface Props {
+  id: string;
+  /** Компактний варіант для модального вікна. */
+  compact?: boolean;
+  source?: string;
+}
+const { id, compact = false, source = 'site' } = Astro.props;
+const topics = ['Консультація', 'Лікування', 'Гігієна', 'Відбілювання', 'Імплантація', 'Вініри', 'Дитина', 'Повторний візит'];
+---
+
+<form
+  class:list={['bf', { 'bf--compact': compact }]}
+  data-booking-form
+  data-endpoint={clinic.formEndpoint}
+  data-email={clinic.email}
+  novalidate
+>
+  <input type="hidden" name="source" value={source} />
+  <input type="hidden" name="topic" value="" data-topic-input />
+  <div class="bf__topic" data-topic-note hidden>
+    <Icon name="badge-check" size={18} />
+    <span>Послуга: <strong data-topic-text></strong></span>
+  </div>
+
+  <div class="bf__row">
+    <div class="field">
+      <label for={`${id}-name`}>Ваше ім’я <span class="req">*</span></label>
+      <input
+        class="input"
+        id={`${id}-name`}
+        name="name"
+        autocomplete="name"
+        required
+        placeholder="Як до вас звертатися"
+      />
+      <p class="field-error" hidden>Вкажіть, будь ласка, ім’я</p>
+    </div>
+    <div class="field">
+      <label for={`${id}-phone`}>Телефон <span class="req">*</span></label>
+      <input
+        class="input"
+        id={`${id}-phone`}
+        name="phone"
+        type="tel"
+        inputmode="tel"
+        autocomplete="tel"
+        required
+        placeholder="+38 0__ ___ __ __"
+        data-phone
+      />
+      <p class="field-error" hidden>Вкажіть номер у форматі +38 0XX XXX XX XX</p>
+    </div>
+  </div>
+
+  <fieldset class="field">
+    <legend class="label">Що плануємо?</legend>
+    <div class="choice-group">
+      {
+        topics.map((t, i) => (
+          <label class="choice">
+            <input type="radio" name="service" value={t} checked={i === 0} />
+            <span>{t}</span>
+          </label>
+        ))
+      }
+    </div>
+  </fieldset>
+
+  <fieldset class="field">
+    <legend class="label">Зручна клініка</legend>
+    <div class="choice-group">
+      {
+        clinic.locations.map((l, i) => (
+          <label class="choice">
+            <input type="radio" name="location" value={l.short} checked={i === 0} />
+            <span>
+              <Icon name="map-pin" size={16} />
+              {l.short}
+            </span>
+          </label>
+        ))
+      }
+      <label class="choice">
+        <input type="radio" name="location" value="Будь-яка" />
+        <span>Будь-яка</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <div class="bf__row">
+    <div class="field">
+      <label for={`${id}-date`}>Бажана дата</label>
+      <input class="input" id={`${id}-date`} name="date" type="date" data-date-min />
+    </div>
+    <div class="field">
+      <label for={`${id}-time`}>Бажаний час</label>
+      <select class="input" id={`${id}-time`} name="time">
+        <option value="">Будь-який</option>
+        <option>Ранок (9:00–12:00)</option>
+        <option>День (12:00–16:00)</option>
+        <option>Вечір (16:00–21:00)</option>
+      </select>
+    </div>
+  </div>
+
+  <details class="bf__more" open={!compact}>
+    <summary><Icon name="plus" size={18} /> Побажання до візиту</summary>
+    <div class="bf__more-in">
+      <div class="field">
+        <label for={`${id}-video`}>Що увімкнути під час лікування?</label>
+        <input
+          class="input"
+          id={`${id}-video`}
+          name="video"
+          placeholder="Фільм, мультик, канал — ваше комфортне перебування нам важливе"
+        />
+      </div>
+      <div class="field">
+        <label for={`${id}-comment`}>Коментар</label>
+        <textarea class="input" id={`${id}-comment`} name="comment" rows="3" placeholder="Що турбує, особливі побажання"
+        ></textarea>
+      </div>
+    </div>
+  </details>
+
+  <label class="checkbox">
+    <input type="checkbox" name="consent" required checked />
+    <span
+      >Погоджуюсь на обробку персональних даних та з умовами <a href="/publichnaia-oferta" target="_blank"
+        >публічного договору</a
+      >.</span
+    >
+  </label>
+
+  <button type="submit" class="btn btn--lg btn--block">
+    <span data-submit-label>Надіслати заявку</span>
+    <Icon name="arrow-right" />
+  </button>
+  <p class="bf__note">
+    <Icon name="shield-check" size={16} />
+    Адміністратор зателефонує, щоб підтвердити час. Або телефонуйте самі:
+    <a href={clinic.phone.href}>{clinic.phone.display}</a>
+  </p>
+
+  <div class="bf__success" data-success hidden tabindex="-1">
+    <span class="bf__success-ico"><Icon name="check" size={32} stroke={2.5} /></span>
+    <p class="bf__success-title">Дякуємо! Заявку отримано</p>
+    <p class="muted" data-success-text>
+      Ми зателефонуємо вам найближчим часом, щоб підтвердити візит. Якщо питання термінове — дзвоніть: <a
+        href={clinic.phone.href}>{clinic.phone.display}</a
+      >
+    </p>
+  </div>
+</form>
+
+<style>
+  .bf {
+    position: relative;
+    display: grid;
+    gap: 20px;
+  }
+  .bf fieldset {
+    border: 0;
+    padding: 0;
+    min-width: 0;
+  }
+  .bf legend {
+    margin-bottom: 10px;
+    padding: 0;
+  }
+  .bf__row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  @media (max-width: 560px) {
+    .bf__row {
+      grid-template-columns: 1fr;
+    }
+  }
+  .bf__topic {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    padding: 12px 16px;
+    border-radius: 14px;
+    background: var(--lime-tint);
+    color: var(--lime-ink);
+    font-size: 0.9375rem;
+  }
+  .bf__topic strong {
+    color: var(--ink);
+  }
+  .bf__more {
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 16px;
+    padding: 4px 16px;
+  }
+  .bf__more summary {
+    list-style: none;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    padding: 10px 0;
+    font-weight: 700;
+    font-size: 0.9375rem;
+    cursor: pointer;
+    color: var(--ink-2);
+  }
+  .bf__more summary::-webkit-details-marker {
+    display: none;
+  }
+  .bf__more summary :global(svg) {
+    color: var(--brand);
+    transition: transform 0.25s var(--ease);
+  }
+  .bf__more[open] summary :global(svg) {
+    transform: rotate(45deg);
+  }
+  .bf__more-in {
+    display: grid;
+    gap: 16px;
+    padding-bottom: 16px;
+  }
+  .bf__note {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+  .bf__note :global(svg) {
+    flex: none;
+    margin-top: 2px;
+    color: var(--lime-ink);
+  }
+  .bf__note a {
+    font-weight: 700;
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  .bf[data-state='loading'] button[type='submit'] {
+    opacity: 0.7;
+    pointer-events: none;
+  }
+  .bf__success {
+    position: absolute;
+    inset: -2px;
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 12px;
+    text-align: center;
+    padding: 24px;
+    background: var(--surface);
+    border-radius: 20px;
+    animation: fade 0.4s var(--ease);
+  }
+  .bf__success[hidden] {
+    display: none;
+  }
+  .bf__success-ico {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .bf__success-title {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+  }
+  .bf__success p {
+    max-width: 40ch;
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+      transform: scale(0.98);
+    }
+  }
+</style>

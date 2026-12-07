@@ -1,0 +1,156 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Service } from '@/data/services';
+import { serviceHref } from '@/data/services';
+import { formatPrice, pickPrices } from '@/data/prices';
+
+interface Props {
+  service: Service;
+  variant?: 'image' | 'plain';
+  index?: number;
+}
+const { service: s, variant = 'image', index = 0 } = Astro.props;
+const first = pickPrices(s.prices).find(Boolean);
+---
+
+<a href={serviceHref(s.id)} class:list={['sc', `sc--${variant}`]} data-reveal style={`--d:${(index % 3) * 0.06}s`}>
+  {
+    variant === 'image' && (
+      <div class="sc__media">
+        <Image src={s.image} alt="" widths={[400, 640, 800]} sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw" />
+      </div>
+    )
+  }
+  <div class="sc__body">
+    <span class="sc__ico"><Icon name={s.icon} size={24} /></span>
+    <h3 class="sc__title">{s.title}</h3>
+    <p class="sc__short">{s.short}</p>
+    <ul class="sc__tags" role="list">
+      {s.tags.slice(0, 3).map((t) => <li>{t}</li>)}
+    </ul>
+    <div class="sc__foot">
+      {s.cardPrice ? <span class="sc__price">{s.cardPrice}</span> : first && <span class="sc__price">{formatPrice({ ...first, from: true })}</span>}
+      <span class="sc__go" aria-hidden="true"><Icon name="arrow-up-right" size={20} /></span>
+    </div>
+  </div>
+</a>
+
+<style>
+  .sc {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+    text-decoration: none;
+    transition:
+      transform 0.35s var(--ease),
+      box-shadow 0.35s var(--ease),
+      border-color 0.35s;
+  }
+  .sc:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-color: transparent;
+  }
+  .sc__media {
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--sky);
+  }
+  .sc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+  .sc:hover .sc__media img {
+    transform: scale(1.05);
+  }
+  .sc__body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 24px;
+    flex: 1;
+  }
+  .sc--image .sc__ico {
+    position: absolute;
+    top: -26px;
+    left: 22px;
+    box-shadow: 0 6px 18px -6px rgb(12 28 43 / 0.3);
+  }
+  .sc--image .sc__title {
+    margin-top: 18px;
+  }
+  .sc__ico {
+    display: grid;
+    place-items: center;
+    width: 52px;
+    height: 52px;
+    border-radius: 16px;
+    background: var(--surface);
+    color: var(--brand);
+    border: 1px solid var(--line);
+    transition: 0.3s var(--ease);
+  }
+  .sc--plain .sc__ico {
+    background: var(--sky);
+    border-color: transparent;
+  }
+  .sc:hover .sc__ico {
+    background: var(--brand);
+    color: #fff;
+  }
+  .sc__title {
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
+  }
+  .sc__short {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+  }
+  .sc__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  .sc__tags li {
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 650;
+    color: var(--ink-2);
+  }
+  .sc__foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    padding-top: 14px;
+  }
+  .sc__price {
+    font-weight: 800;
+    font-size: 0.9375rem;
+  }
+  .sc__go {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 50%;
+    background: var(--bg);
+    transition: 0.3s var(--ease);
+    margin-left: auto;
+  }
+  .sc:hover .sc__go {
+    background: var(--lime);
+    transform: rotate(45deg);
+  }
+</style>

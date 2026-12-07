@@ -1,0 +1,191 @@
+---
+import { Image, getImage } from 'astro:assets';
+import Icon from './Icon.astro';
+import type { Case } from '@/data/cases';
+import { caseTagLabels } from '@/data/cases';
+
+interface Props {
+  item: Case;
+  index?: number;
+  /** Показувати опис і перелік робіт. */
+  detailed?: boolean;
+}
+const { item: c, index = 0, detailed = false } = Astro.props;
+
+// Повнорозмірні зображення для лайтбокса.
+const full = await Promise.all(c.images.map((img) => getImage({ src: img, width: 1600, format: 'webp' })));
+const thumbs = await Promise.all(c.images.map((img) => getImage({ src: img, width: 160, format: 'webp' })));
+const gallery = JSON.stringify({
+  title: `Випадок №${c.n}. ${c.title}`,
+  images: full.map((f, i) => ({ src: f.src, thumb: thumbs[i].src, w: f.attributes.width, h: f.attributes.height, alt: `${c.title} — фото ${i + 1}` })),
+});
+---
+
+<article class:list={['cc', { 'cc--detailed': detailed }]} data-reveal style={`--d:${(index % 3) * 0.06}s`} data-tags={c.tags.join(' ')}>
+  <button type="button" class="cc__media" data-gallery={gallery}>
+    <Image
+      src={c.cover}
+      alt={`Випадок №${c.n}: до та після лікування`}
+      widths={[480, 720, 960]}
+      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+    />
+    <span class="cc__labels" aria-hidden="true"><span>До</span><span>Після</span></span>
+    <span class="cc__count" aria-hidden="true"><Icon name="images" size={16} />{c.images.length} фото</span>
+    <span class="sr-only">— відкрити галерею ({c.images.length} фото)</span>
+  </button>
+  <div class="cc__body">
+    <p class="cc__n">Випадок №{c.n}</p>
+    <h3 class="cc__title">{c.title}</h3>
+    {detailed && <p class="cc__text">{c.text}</p>}
+    {
+      detailed ? (
+        <ul class="cc__done" role="list">
+          {c.done.map((d) => (
+            <li>
+              <Icon name="check" size={16} stroke={2.5} />
+              {d}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <ul class="cc__tags" role="list">
+          {c.tags.map((t) => (
+            <li>{caseTagLabels[t]}</li>
+          ))}
+        </ul>
+      )
+    }
+  </div>
+</article>
+
+<style>
+  .cc {
+    display: flex;
+    flex-direction: column;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow: hidden;
+  }
+  .cc__media {
+    position: relative;
+    display: block;
+    padding: 0;
+    border: 0;
+    cursor: zoom-in;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: #1a1f24;
+  }
+  .cc__media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.8s var(--ease);
+  }
+  .cc__media:hover img {
+    transform: scale(1.04);
+  }
+  .cc__labels {
+    position: absolute;
+    inset: auto 0 12px;
+    display: flex;
+    justify-content: space-around;
+    pointer-events: none;
+  }
+  .cc__labels span {
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgb(11 24 36 / 0.62);
+    color: #fff;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    backdrop-filter: blur(6px);
+  }
+  .cc__labels span:last-child {
+    background: var(--lime);
+    color: var(--ink);
+  }
+  .cc__count {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    padding: 6px 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.92);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--ink);
+    opacity: 0;
+    transform: translateY(-4px);
+    transition: 0.3s var(--ease);
+  }
+  .cc__media:hover .cc__count,
+  .cc__media:focus-visible .cc__count {
+    opacity: 1;
+    transform: none;
+  }
+  @media (hover: none) {
+    .cc__count {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  .cc__body {
+    display: grid;
+    gap: 8px;
+    padding: 20px 22px 24px;
+  }
+  .cc__n {
+    font-size: 0.75rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--brand);
+  }
+  .cc__title {
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+    line-height: 1.25;
+  }
+  .cc__text {
+    color: var(--muted);
+    font-size: 0.9375rem;
+    line-height: 1.55;
+  }
+  .cc__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .cc__tags li {
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--bg);
+    font-size: 0.75rem;
+    font-weight: 650;
+  }
+  .cc__done {
+    display: grid;
+    gap: 6px;
+    margin-top: 6px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--line-strong);
+    font-size: 0.875rem;
+    color: var(--ink-2);
+  }
+  .cc__done li {
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .cc__done :global(svg) {
+    color: var(--lime-ink);
+    flex: none;
+    margin-top: 3px;
+  }
+</style>

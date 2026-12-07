@@ -1,0 +1,571 @@
+---
+import { Image } from 'astro:assets';
+import Icon from './Icon.astro';
+import logo from '@/assets/brand/logo.png';
+import { clinic, nav } from '@/data/clinic';
+import { services, serviceHref } from '@/data/services';
+
+interface Props {
+  tone?: 'light' | 'dark';
+}
+const { tone = 'light' } = Astro.props;
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const isActive = (href: string) =>
+  href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
+---
+
+<header class="hdr" data-header data-tone={tone}>
+  <div class="hdr__top">
+    <div class="container hdr__top-in">
+      <p class="hdr__status" data-open-status>
+        <span class="dot"></span><span data-open-text>Пн–Пт 9:00–21:00, Сб 9:00–16:00</span>
+      </p>
+      <ul class="hdr__addr" role="list">
+        {
+          clinic.locations.map((l) => (
+            <li>
+              <Icon name="map-pin" size={15} />
+              {l.address}
+            </li>
+          ))
+        }
+      </ul>
+      <div class="hdr__social">
+        <a href={clinic.socials.instagram} target="_blank" rel="noopener" aria-label="Instagram"
+          ><Icon name="instagram" size={17} /></a
+        >
+        <a href={clinic.socials.facebook} target="_blank" rel="noopener" aria-label="Facebook"
+          ><Icon name="facebook" size={17} /></a
+        >
+        <a href={clinic.messengers.viber} aria-label="Написати у Viber"><Icon name="viber" size={17} /></a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hdr__bar">
+    <div class="container hdr__in">
+      <a href="/" class="hdr__logo" aria-label="ЕКСПЕРТ — на головну">
+        <Image src={logo} alt="" width={170} loading="eager" fetchpriority="high" />
+      </a>
+
+      <nav class="hdr__nav" aria-label="Головне меню">
+        <ul role="list">
+          {
+            nav.map((item) =>
+              'mega' in item && item.mega ? (
+                <li class="has-mega">
+                  <a
+                    href={item.href}
+                    class:list={['hdr__link', { 'is-active': isActive(item.href) }]}
+                    aria-haspopup="true"
+                  >
+                    {item.label}
+                    <Icon name="chevron-down" size={16} />
+                  </a>
+                  <div class="mega" role="region" aria-label="Послуги клініки">
+                    <div class="mega__grid">
+                      {services.map((s) => (
+                        <a href={serviceHref(s.id)} class="mega__item">
+                          <span class="mega__ico">
+                            <Icon name={s.icon} size={22} />
+                          </span>
+                          <span>
+                            <strong>{s.title}</strong>
+                            <small>{s.short}</small>
+                          </span>
+                        </a>
+                      ))}
+                    </div>
+                    <div class="mega__aside">
+                      <p class="mega__kicker">Не знаєте, з чого почати?</p>
+                      <p>Запишіться на консультацію — лікар огляне, пояснить варіанти та назве вартість наперед.</p>
+                      <button class="btn btn--lime btn--sm" type="button" data-book="Консультація">
+                        Записатися на консультацію
+                      </button>
+                      <a href="/price" class="link-arrow">
+                        Усі ціни <Icon name="arrow-right" />
+                      </a>
+                    </div>
+                  </div>
+                </li>
+              ) : (
+                <li>
+                  <a href={item.href} class:list={['hdr__link', { 'is-active': isActive(item.href) }]}>
+                    {item.label}
+                  </a>
+                </li>
+              ),
+            )
+          }
+        </ul>
+      </nav>
+
+      <div class="hdr__actions">
+        <a href={clinic.phone.href} class="hdr__phone">
+          <Icon name="phone" size={18} />
+          <span>{clinic.phone.display}</span>
+        </a>
+        <button class="btn btn--sm hdr__cta" type="button" data-book>Записатися</button>
+        <button
+          class="hdr__burger"
+          type="button"
+          aria-label="Відкрити меню"
+          aria-expanded="false"
+          aria-controls="drawer"
+          data-burger
+        >
+          <span></span><span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="drawer" id="drawer" data-drawer hidden>
+  <div class="drawer__panel">
+    <nav aria-label="Мобільне меню">
+      <details class="drawer__group" open>
+        <summary>Послуги <Icon name="chevron-down" size={18} /></summary>
+        <ul role="list">
+          {
+            services.map((s) => (
+              <li>
+                <a href={serviceHref(s.id)}>
+                  <Icon name={s.icon} size={20} />
+                  {s.title}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </details>
+      <ul role="list" class="drawer__main">
+        {
+          nav
+            .filter((n) => !('mega' in n))
+            .map((n) => (
+              <li>
+                <a href={n.href} class:list={{ 'is-active': isActive(n.href) }}>
+                  {n.label}
+                  <Icon name="arrow-up-right" size={18} />
+                </a>
+              </li>
+            ))
+        }
+      </ul>
+    </nav>
+    <div class="drawer__foot">
+      <a href={clinic.phone.href} class="btn btn--ghost btn--block"><Icon name="phone" />{clinic.phone.display}</a>
+      <button class="btn btn--block" type="button" data-book>Записатися на візит</button>
+      <p class="drawer__hours">
+        Пн–Пт 9:00–21:00 · Сб 9:00–16:00<br />
+        {clinic.locations.map((l) => l.short).join(' · ')}
+      </p>
+    </div>
+  </div>
+</div>
+
+<style>
+  .hdr {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .hdr__top {
+    background: var(--night);
+    color: #b9c6d1;
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+  .hdr__top-in {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    min-height: 38px;
+  }
+  .hdr__status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: #e6edf2;
+    font-weight: 600;
+  }
+  .hdr__addr {
+    display: flex;
+    gap: 22px;
+    margin-left: auto;
+  }
+  .hdr__addr li {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+  }
+  .hdr__social {
+    display: flex;
+    gap: 4px;
+  }
+  .hdr__social a {
+    display: grid;
+    place-items: center;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    color: #b9c6d1;
+    transition: 0.2s;
+  }
+  .hdr__social a:hover {
+    color: var(--lime);
+    background: rgb(255 255 255 / 0.06);
+  }
+
+  .hdr__bar {
+    background: rgb(255 255 255 / 0.86);
+    backdrop-filter: saturate(1.6) blur(16px);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      box-shadow 0.3s;
+  }
+  :global(.is-scrolled) .hdr__bar {
+    border-color: var(--line);
+    box-shadow: 0 6px 30px -18px rgb(12 28 43 / 0.35);
+  }
+  .hdr__in {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+    height: var(--header-h);
+  }
+  .hdr__logo {
+    flex: none;
+    display: block;
+  }
+  .hdr__logo img {
+    width: 156px;
+  }
+  .hdr__nav {
+    margin-inline: auto;
+  }
+  .hdr__nav > ul {
+    display: flex;
+    gap: 2px;
+  }
+  .hdr__link {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-weight: 650;
+    font-size: 0.9375rem;
+    text-decoration: none;
+    color: var(--ink-2);
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+  .hdr__link:hover,
+  .has-mega:hover > .hdr__link,
+  .has-mega:focus-within > .hdr__link {
+    color: var(--ink);
+    background: var(--bg);
+  }
+  .hdr__link.is-active {
+    color: var(--brand);
+  }
+  .hdr__link :global(svg) {
+    transition: transform 0.25s var(--ease);
+  }
+  .has-mega:hover > .hdr__link :global(svg),
+  .has-mega:focus-within > .hdr__link :global(svg) {
+    transform: rotate(180deg);
+  }
+
+  .has-mega {
+    position: static;
+  }
+  .mega {
+    position: absolute;
+    left: 50%;
+    top: calc(100% - 4px);
+    width: min(1100px, calc(100vw - 32px));
+    translate: -50% 8px;
+    display: grid;
+    grid-template-columns: 1fr 280px;
+    gap: 8px;
+    padding: 10px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 24px;
+    box-shadow: var(--shadow-lg);
+    opacity: 0;
+    visibility: hidden;
+    transition:
+      opacity 0.25s var(--ease),
+      translate 0.25s var(--ease),
+      visibility 0.25s;
+  }
+  .mega::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 100%;
+    height: 28px;
+  }
+  .has-mega:hover .mega,
+  .has-mega:focus-within .mega {
+    opacity: 1;
+    visibility: visible;
+    translate: -50% 0;
+  }
+  .mega__grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    padding: 6px;
+  }
+  .mega__item {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 14px;
+    border-radius: 16px;
+    text-decoration: none;
+    transition: background 0.2s;
+  }
+  .mega__item:hover {
+    background: var(--bg);
+  }
+  .mega__item strong {
+    display: block;
+    font-size: 0.9375rem;
+    line-height: 1.3;
+  }
+  .mega__item small {
+    display: block;
+    margin-top: 3px;
+    font-size: 0.8125rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .mega__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: var(--sky);
+    color: var(--brand);
+    transition: 0.2s;
+  }
+  .mega__item:hover .mega__ico {
+    background: var(--brand);
+    color: #fff;
+  }
+  .mega__aside {
+    display: grid;
+    align-content: start;
+    gap: 14px;
+    padding: 24px;
+    border-radius: 18px;
+    background: var(--night);
+    color: #c5d1db;
+    font-size: 0.9375rem;
+  }
+  .mega__kicker {
+    color: #fff;
+    font-weight: 800;
+    font-size: 1.125rem;
+    letter-spacing: -0.02em;
+  }
+  .mega__aside .link-arrow {
+    color: var(--lime);
+  }
+
+  .hdr__actions {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .hdr__phone {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 750;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hdr__phone :global(svg) {
+    color: var(--brand);
+  }
+  .hdr__burger {
+    display: none;
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    border: 1.5px solid var(--line-strong);
+    background: var(--surface);
+    padding: 0 12px;
+    cursor: pointer;
+    flex-direction: column;
+    justify-content: center;
+    gap: 5px;
+  }
+  .hdr__burger span {
+    display: block;
+    height: 2px;
+    border-radius: 2px;
+    background: var(--ink);
+    transition: 0.3s var(--ease);
+  }
+  .hdr__burger[aria-expanded='true'] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+  .hdr__burger[aria-expanded='true'] span:nth-child(2) {
+    opacity: 0;
+  }
+  .hdr__burger[aria-expanded='true'] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  @media (max-width: 1280px) {
+    .hdr__phone span {
+      display: none;
+    }
+    .hdr__phone {
+      width: 42px;
+      height: 42px;
+      justify-content: center;
+      border-radius: 12px;
+      border: 1.5px solid var(--line-strong);
+    }
+    .hdr__link {
+      padding: 10px 9px;
+    }
+  }
+  @media (max-width: 1100px) {
+    .hdr__nav,
+    .hdr__addr {
+      display: none;
+    }
+    .hdr__burger {
+      display: flex;
+    }
+    .hdr__actions {
+      margin-left: auto;
+    }
+  }
+  @media (max-width: 640px) {
+    .hdr__top {
+      display: none;
+    }
+    .hdr__cta,
+    .hdr__phone {
+      display: none;
+    }
+    .hdr__logo img {
+      width: 136px;
+    }
+    .hdr__in {
+      height: 64px;
+    }
+  }
+
+  /* drawer */
+  .drawer {
+    position: fixed;
+    inset: 0;
+    z-index: 45;
+    background: rgb(11 24 36 / 0.4);
+    backdrop-filter: blur(4px);
+    padding-top: calc(var(--header-h) + 38px);
+  }
+  @media (max-width: 640px) {
+    .drawer {
+      padding-top: 64px;
+    }
+  }
+  .drawer__panel {
+    height: 100%;
+    overflow-y: auto;
+    background: var(--surface);
+    padding: 12px var(--gutter) 120px;
+    display: grid;
+    align-content: start;
+    gap: 20px;
+    animation: drop 0.35s var(--ease);
+  }
+  @keyframes drop {
+    from {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
+  }
+  .drawer__group summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    cursor: pointer;
+    border-bottom: 1px solid var(--line);
+  }
+  .drawer__group summary::-webkit-details-marker {
+    display: none;
+  }
+  .drawer__group[open] summary :global(svg) {
+    transform: rotate(180deg);
+  }
+  .drawer__group ul {
+    display: grid;
+    gap: 2px;
+    padding: 8px 0;
+  }
+  .drawer__group a {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 11px 8px;
+    border-radius: 12px;
+    text-decoration: none;
+    font-weight: 600;
+  }
+  .drawer__group a :global(svg) {
+    color: var(--brand);
+  }
+  .drawer__group a:hover {
+    background: var(--bg);
+  }
+  .drawer__main a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 14px 4px;
+    font-weight: 800;
+    font-size: 1.25rem;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    letter-spacing: -0.02em;
+  }
+  .drawer__main a.is-active {
+    color: var(--brand);
+  }
+  .drawer__main a :global(svg) {
+    color: var(--muted);
+  }
+  .drawer__foot {
+    display: grid;
+    gap: 10px;
+  }
+  .drawer__hours {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.875rem;
+    margin-top: 6px;
+  }
+</style>

@@ -1,0 +1,166 @@
+---
+import Base from '@/layouts/Base.astro';
+import PageHero from '@/components/PageHero.astro';
+import Locations from '@/components/Locations.astro';
+import BookingForm from '@/components/BookingForm.astro';
+import Icon from '@/components/Icon.astro';
+import { clinic } from '@/data/clinic';
+
+const channels = [
+  { icon: 'phone', label: 'Телефон', value: clinic.phone.display, href: clinic.phone.href },
+  { icon: 'viber', label: 'Viber', value: 'Написати у Viber', href: clinic.messengers.viber },
+  { icon: 'whatsapp', label: 'WhatsApp', value: 'Написати у WhatsApp', href: clinic.messengers.whatsapp },
+  { icon: 'mail', label: 'E-mail', value: clinic.email, href: `mailto:${clinic.email}` },
+  { icon: 'instagram', label: 'Instagram', value: '@expert_dental_clinic', href: clinic.socials.instagram },
+  { icon: 'facebook', label: 'Facebook', value: 'Expertdentalclinic', href: clinic.socials.facebook },
+];
+---
+
+<Base
+  title="Контакти стоматології ЕКСПЕРТ у Львові"
+  description="Контакти стоматологічної клініки ЕКСПЕРТ: вул. Володимира Великого, 10Б та вул. Окружна, 94а, Львів. Телефон +38 068 491 19 11. Пн–Пт 9:00–21:00, Сб 9:00–16:00."
+>
+  <PageHero
+    eyebrow="Контакти"
+    title="Чекаємо на ваш дзвінок"
+    lead="Дві клініки у Львові. Телефонуйте, пишіть у месенджери або залиште заявку онлайн — ми завжди раді відповісти на ваші запитання."
+    crumbs={[{ label: 'Контакти' }]}
+  >
+    <a href={clinic.phone.href} class="btn btn--lg"><Icon name="phone" />{clinic.phone.display}</a>
+    <button type="button" class="btn btn--ghost btn--lg" data-book>Записатися онлайн</button>
+  </PageHero>
+
+  <section class="section" style="padding-top:0">
+    <div class="container">
+      <ul class="ch" role="list">
+        {
+          channels.map((c) => (
+            <li>
+              <a href={c.href} target={c.href.startsWith('http') ? '_blank' : undefined} rel="noopener">
+                <span class="ch__ico">
+                  <Icon name={c.icon} size={22} />
+                </span>
+                <span>
+                  <small>{c.label}</small>
+                  {c.value}
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="hours" data-open-status>
+        <span class="dot"></span>
+        <p><strong data-open-text>Графік роботи</strong></p>
+        <ul role="list">
+          {clinic.hours.map((h) => <li><span>{h.days}</span> <b>{h.time}</b></li>)}
+        </ul>
+      </div>
+      <h2 class="sr-only">Адреси клінік</h2>
+      <div style="margin-top:32px"><Locations /></div>
+    </div>
+  </section>
+
+  <section class="section section--white">
+    <div class="container cf">
+      <div class="stack">
+        <p class="eyebrow">Онлайн-запис</p>
+        <h2 class="h2">Залиште заявку — ми зателефонуємо</h2>
+        <p class="lead">Адміністратор зв’яжеться з вами, щоб підібрати зручний час та лікаря.</p>
+      </div>
+      <div class="card cf__form"><BookingForm id="contact" source="contact" /></div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .ch {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  .ch a {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 18px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    text-decoration: none;
+    font-weight: 750;
+    word-break: break-word;
+    transition: 0.25s var(--ease);
+  }
+  .ch a:hover {
+    border-color: var(--ink);
+    transform: translateY(-2px);
+  }
+  .ch small {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .ch__ico {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    background: var(--sky);
+    color: var(--brand);
+  }
+  .hours {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px 24px;
+    margin-top: 12px;
+    padding: 18px 22px;
+    border-radius: var(--radius);
+    background: var(--night);
+    color: #c6d2dc;
+  }
+  .hours strong {
+    color: #fff;
+  }
+  .hours ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 24px;
+    margin-left: auto;
+  }
+  .hours b {
+    color: #fff;
+  }
+  .cf {
+    display: grid;
+    grid-template-columns: 1fr 1.3fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: start;
+  }
+  .cf__form {
+    padding: clamp(22px, 4vw, 40px);
+    border-radius: var(--radius-lg);
+  }
+  @media (max-width: 960px) {
+    .ch {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cf {
+      grid-template-columns: 1fr;
+    }
+    .hours ul {
+      margin-left: 0;
+    }
+  }
+  @media (max-width: 560px) {
+    .ch {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

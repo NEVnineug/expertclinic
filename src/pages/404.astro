@@ -1,0 +1,71 @@
+---
+import Base from '@/layouts/Base.astro';
+import Icon from '@/components/Icon.astro';
+import { services, serviceHref } from '@/data/services';
+---
+
+<Base title="Сторінку не знайдено" noindex>
+  <section class="nf">
+    <div class="container nf__in">
+      <p class="nf__code">4<Icon name="tooth" size={88} stroke={1.5} />4</p>
+      <h1 class="h2">Схоже, цей зуб уже видалили</h1>
+      <p class="lead">Сторінки не існує або її перенесли. Але ми точно допоможемо з тим, що вас турбує.</p>
+      <div class="nf__actions">
+        <a href="/" class="btn btn--lg">На головну</a>
+        <button type="button" class="btn btn--ghost btn--lg" data-book>Записатися на візит</button>
+      </div>
+      <ul class="nf__links" role="list">
+        {services.slice(0, 6).map((s) => <li><a href={serviceHref(s.id)}>{s.title}</a></li>)}
+      </ul>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    padding-block: clamp(64px, 10vw, 140px);
+    text-align: center;
+  }
+  .nf__in {
+    display: grid;
+    justify-items: center;
+    gap: 20px;
+    max-width: 720px;
+  }
+  .nf__code {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: clamp(5rem, 14vw, 9rem);
+    font-weight: 800;
+    letter-spacing: -0.06em;
+    line-height: 1;
+    color: var(--brand);
+  }
+  .nf__code :global(svg) {
+    color: var(--lime-600);
+  }
+  .nf__actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  .nf__links {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .nf__links a {
+    display: inline-block;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    text-decoration: none;
+    font-weight: 600;
+    font-size: 0.9375rem;
+  }
+</style>
