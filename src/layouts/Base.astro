@@ -8,6 +8,7 @@ import BookingDialog from '@/components/BookingDialog.astro';
 import { clinic } from '@/data/clinic';
 import ogDefault from '@/assets/clinic/reception.jpg';
 import type { ImageMetadata } from 'astro';
+import { withBase, isPreview } from '@/lib/url';
 
 interface Props {
   title: string;
@@ -44,7 +45,7 @@ const dentist = {
   telephone: clinic.phone.raw,
   email: clinic.email,
   image: ogUrl.toString(),
-  logo: new URL('/apple-touch-icon.png', Astro.site).toString(),
+  logo: new URL(withBase('/apple-touch-icon.png'), Astro.site).toString(),
   foundingDate: String(clinic.foundedYear),
   priceRange: '₴₴',
   sameAs: Object.values(clinic.socials),
@@ -74,7 +75,7 @@ const dentist = {
     <title>{fullTitle}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
+    {(noindex || isPreview) && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#0b1824" />
     <meta name="format-detection" content="telephone=no" />
     <link rel="icon" href="/favicon.png" type="image/png" />

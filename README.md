@@ -68,3 +68,13 @@ npm run check     # перевірка типів
 
 Підійде будь-який статичний хостинг: Netlify, Vercel, Cloudflare Pages, GitHub Pages або звичайний веб-сервер.
 Команда збірки `npm run build`, тека для публікації `dist/`.
+
+### Превʼю на GitHub Pages
+
+Робочий процес `.github/workflows/pages.yml` після кожного пушу в гілку збирає сайт і публікує його на
+`https://nevnineug.github.io/expertclinic/`. Один раз потрібно ввімкнути:
+**Settings → Pages → Build and deployment → Source: GitHub Actions**.
+
+Превʼю живе в підпапці, тож збірка отримує `SITE_URL` і `BASE_PATH`, а кореневі посилання автоматично
+отримують префікс `/expertclinic`. Сторінки превʼю позначені `noindex`, щоб Google не плутав їх з основним доменом.
+Звичайна збірка без цих змінних працює для кореня домену `expertclinic.com.ua`.

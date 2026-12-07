@@ -4,12 +4,13 @@ import Icon from './Icon.astro';
 import logo from '@/assets/brand/logo.png';
 import { clinic, nav } from '@/data/clinic';
 import { services, serviceHref } from '@/data/services';
+import { stripBase } from '@/lib/url';
 
 interface Props {
   tone?: 'light' | 'dark';
 }
 const { tone = 'light' } = Astro.props;
-const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+const path = stripBase(Astro.url.pathname).replace(/\/$/, '') || '/';
 const isActive = (href: string) =>
   href === '/' ? path === '/' : path === href || path.startsWith(href + '/');
 ---

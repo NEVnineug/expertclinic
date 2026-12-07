@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import { withBase } from '@/lib/url';
 interface Props {
   items: { label: string; href?: string }[];
 }
@@ -12,7 +13,7 @@ const schema = {
     '@type': 'ListItem',
     position: i + 1,
     name: c.label,
-    item: c.href ? new URL(c.href, Astro.site).toString() : undefined,
+    item: c.href ? new URL(withBase(c.href), Astro.site).toString() : undefined,
   })),
 };
 ---
