@@ -2,70 +2,356 @@
 import Base from '@/layouts/Base.astro';
 import Icon from '@/components/Icon.astro';
 import { services, serviceHref } from '@/data/services';
+import { clinic } from '@/data/clinic';
+
+const picks = ['konsultatsiya', 'terapiya', 'implantatsiya', 'estetyka', 'dytyacha'];
+const links = [
+  ...picks
+    .map((id) => services.find((s) => s.id === id))
+    .filter((s) => s !== undefined)
+    .map((s) => ({ href: serviceHref(s.id), label: s.title })),
+  { href: '/price', label: 'Ціни' },
+  { href: '/team', label: 'Лікарі' },
+  { href: '/contact', label: 'Контакти' },
+];
 ---
 
 <Base title="Сторінку не знайдено" noindex>
-  <section class="nf">
-    <div class="container nf__in">
-      <p class="nf__code">4<Icon name="tooth" size={88} stroke={1.5} />4</p>
-      <h1 class="h2">Схоже, цей зуб уже видалили</h1>
-      <p class="lead">Сторінки не існує або її перенесли. Але ми точно допоможемо з тим, що вас турбує.</p>
-      <div class="nf__actions">
-        <a href="/" class="btn btn--lg">На головну</a>
-        <button type="button" class="btn btn--ghost btn--lg" data-book>Записатися на візит</button>
+  <section class="ex404" aria-labelledby="ex404-t">
+    <div class="container ex404__grid">
+      <div class="ex404__text">
+        <p class="eyebrow">Помилка 404 · сторінку не знайдено</p>
+        <h1 class="ex404__title" id="ex404-t">Ця сторінка <span class="hl">зійшла з орбіти</span></h1>
+        <p class="lead ex404__lead">Ми пошукали її по всьому сайту, але за цією адресою нічого немає — можливо, посилання застаріло або в адресі помилка. Повернімо вас на правильну траєкторію.</p>
+        <div class="ex404__actions">
+          <a href="/" class="btn btn--lg">На головну <Icon name="arrow-right" /></a>
+          <button type="button" class="btn btn--ghost btn--lg" data-book>Записатися на візит</button>
+        </div>
+        <p class="ex404__sub">Куди можна перейти</p>
+        <ul class="ex404__links" role="list">
+          {links.map((l) => <li><a href={l.href}>{l.label}</a></li>)}
+        </ul>
+        <p class="ex404__phone">
+          <Icon name="phone" size={20} /> Або зателефонуйте:
+          <a href={clinic.phone.href}>{clinic.phone.display}</a>
+        </p>
       </div>
-      <ul class="nf__links" role="list">
-        {services.slice(0, 6).map((s) => <li><a href={serviceHref(s.id)}>{s.title}</a></li>)}
-      </ul>
+
+      <div class="ex404__art" aria-hidden="true">
+        <svg class="ex404__svg" viewBox="0 30 560 380" focusable="false">
+          <defs>
+            <linearGradient id="ex404Blue" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#5cb9f2" />
+              <stop offset="1" stop-color="#2e86c8" />
+            </linearGradient>
+            <linearGradient id="ex404Lime" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#c6e36a" />
+              <stop offset="1" stop-color="#9fc63a" />
+            </linearGradient>
+            <radialGradient id="ex404Sky" cx=".5" cy=".5" r=".5">
+              <stop offset="0" stop-color="#d6e8f5" />
+              <stop offset="1" stop-color="#eaf3fa" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <circle cx="280" cy="220" r="210" fill="url(#ex404Sky)" />
+
+          <!-- orbit path -->
+          <g transform="rotate(-10 280 220)">
+            <ellipse cx="280" cy="220" rx="236" ry="78" fill="none" stroke="#2e90cd" stroke-opacity=".35" stroke-width="1.5" stroke-dasharray="4 7" />
+          </g>
+
+          <!-- 4 · logo orbit · 4 -->
+          <g font-family="'Manrope Variable',Manrope,Arial,sans-serif" font-weight="800" font-size="200" fill="#156ba3" text-anchor="middle" letter-spacing="-8">
+            <text x="94" y="292">4</text>
+            <text x="470" y="292">4</text>
+          </g>
+          <g transform="translate(280 220)">
+            <g class="ex404__ring ex404__ring--blue">
+              <circle r="92" fill="none" stroke="url(#ex404Blue)" stroke-width="18" stroke-linecap="round" stroke-dasharray="430 1000" transform="rotate(100)" />
+            </g>
+            <g class="ex404__ring ex404__ring--lime">
+              <circle r="68" fill="none" stroke="url(#ex404Lime)" stroke-width="11" stroke-linecap="round" stroke-dasharray="300 1000" transform="rotate(-80)" />
+            </g>
+            <!-- empty spot where the tooth should be -->
+            <path class="ex404__ghost" d="M-17 -36C-30 -36 -40 -26 -40 -12c0 13 6 21 9 31 4 11 4 24 7 37 2 8 6 13 11 13 7 0 9 -6 11 -14l3 -16c1 -5 5 -9 11 -9s10 4 11 9l3 16c2 8 4 14 11 14 5 0 9 -5 11 -13 3 -13 3 -26 7 -37 3 -10 9 -18 9 -31 0 -14 -10 -24 -23 -24 -11 0 -17 6 -29 6s-18 -6 -29 -6Z" transform="scale(.72) translate(-12 -8)" fill="none" stroke="#9fc63a" stroke-width="3" stroke-dasharray="6 6" />
+            <text y="10" text-anchor="middle" font-family="'Manrope Variable',Manrope,Arial,sans-serif" font-weight="800" font-size="30" fill="#4e7d0f">?</text>
+          </g>
+
+          <!-- the runaway tooth on its orbit -->
+          <g transform="rotate(-10 280 220)">
+            <g class="ex404__sat">
+              <g transform="rotate(10)">
+                <g class="ex404__bob">
+                  <path d="M-17 -36C-30 -36 -40 -26 -40 -12c0 13 6 21 9 31 4 11 4 24 7 37 2 8 6 13 11 13 7 0 9 -6 11 -14l3 -16c1 -5 5 -9 11 -9s10 4 11 9l3 16c2 8 4 14 11 14 5 0 9 -5 11 -13 3 -13 3 -26 7 -37 3 -10 9 -18 9 -31 0 -14 -10 -24 -23 -24 -11 0 -17 6 -29 6s-18 -6 -29 -6Z" transform="scale(.62) translate(-12 -6)" fill="url(#ex404Lime)" stroke="#fff" stroke-width="3" />
+                  <path d="M-15 -20c-6 4 -7 14 -3 24" transform="scale(.62)" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".85" />
+                </g>
+              </g>
+            </g>
+          </g>
+
+          <!-- stars -->
+          <g class="ex404__stars">
+            <circle cx="120" cy="70" r="4" fill="#b6da4e" />
+            <circle cx="452" cy="80" r="5" fill="#2e90cd" />
+            <circle cx="500" cy="372" r="4" fill="#b6da4e" />
+            <circle cx="70" cy="360" r="3" fill="#2e90cd" />
+            <path d="M380 46l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#9fc63a" />
+            <path d="M178 384l2.5 7 7 2.5-7 2.5-2.5 7-2.5-7-7-2.5 7-2.5z" fill="#2e90cd" />
+          </g>
+        </svg>
+        <div class="ex404__card">
+          <span class="ex404__card-ic"><Icon name="navigation" size={20} /></span>
+          <span><b>Коригуємо курс</b>Найкоротший шлях — через головну</span>
+        </div>
+      </div>
     </div>
   </section>
 </Base>
 
 <style>
-  .nf {
-    padding-block: clamp(64px, 10vw, 140px);
-    text-align: center;
+  .ex404 {
+    position: relative;
+    overflow: hidden;
+    padding-block: clamp(48px, 8vw, 120px);
+    background:
+      radial-gradient(60% 70% at 85% 20%, var(--sky) 0%, transparent 70%),
+      radial-gradient(50% 60% at 0% 100%, var(--lime-tint) 0%, transparent 70%),
+      var(--bg);
   }
-  .nf__in {
+  .ex404__grid {
     display: grid;
-    justify-items: center;
-    gap: 20px;
-    max-width: 720px;
-  }
-  .nf__code {
-    display: flex;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: clamp(32px, 5vw, 80px);
     align-items: center;
-    gap: 6px;
-    font-size: clamp(5rem, 14vw, 9rem);
+  }
+  .ex404__title {
+    margin-top: 18px;
+    font-size: clamp(2.2rem, 4.4vw, 3.9rem);
     font-weight: 800;
-    letter-spacing: -0.06em;
-    line-height: 1;
-    color: var(--brand);
+    letter-spacing: -0.035em;
+    line-height: 1.06;
   }
-  .nf__code :global(svg) {
-    color: var(--lime-600);
+  .ex404__lead {
+    margin-top: 20px;
+    max-width: 34em;
   }
-  .nf__actions {
+  .ex404__actions {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 12px;
+    margin-top: 30px;
   }
-  .nf__links {
+  .ex404__sub {
+    margin-top: 36px;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .ex404__links {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 8px;
-    margin-top: 16px;
+    margin-top: 14px;
+    padding: 0;
+    list-style: none;
   }
-  .nf__links a {
+  .ex404__links a {
     display: inline-block;
-    padding: 8px 14px;
-    border-radius: 999px;
-    border: 1px solid var(--line);
+    padding: 9px 16px;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--line-strong);
     background: var(--surface);
+    color: var(--ink);
     text-decoration: none;
     font-weight: 600;
     font-size: 0.9375rem;
+    transition:
+      border-color 0.2s var(--ease),
+      background-color 0.2s var(--ease),
+      transform 0.2s var(--ease);
+  }
+  .ex404__links a:hover {
+    border-color: var(--brand);
+    background: var(--sky);
+    transform: translateY(-1px);
+  }
+  .ex404__phone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 26px;
+    color: var(--muted);
+    font-size: 0.9375rem;
+  }
+  .ex404__phone :global(svg) {
+    color: var(--brand);
+  }
+  .ex404__phone a {
+    color: var(--ink);
+    font-weight: 800;
+    text-decoration: none;
+    white-space: nowrap;
+    border-bottom: 2px solid var(--lime);
+  }
+  .ex404__phone a:hover {
+    color: var(--brand);
+  }
+
+  /* illustration */
+  .ex404__art {
+    position: relative;
+    width: 100%;
+    max-width: 580px;
+    justify-self: center;
+  }
+  .ex404__svg {
+    width: 100%;
+    height: auto;
+    overflow: visible;
+  }
+  .ex404__ring {
+    animation: ex404Spin 18s linear infinite;
+  }
+  .ex404__ring--lime {
+    animation-duration: 12s;
+    animation-direction: reverse;
+  }
+  .ex404__ghost {
+    animation: ex404Blink 2.4s ease-in-out infinite;
+  }
+  .ex404__sat {
+    transform: translate(516px, 220px);
+  }
+  @supports (offset-path: path('M0 0')) {
+    .ex404__sat {
+      transform: none;
+      offset-path: path('M516 220 A236 78 0 1 1 44 220 A236 78 0 1 1 516 220');
+      offset-rotate: 0deg;
+      animation: ex404Orbit 11s linear infinite;
+    }
+  }
+  .ex404__bob {
+    animation: ex404Bob 2.2s ease-in-out infinite;
+  }
+  .ex404__stars > * {
+    transform-box: fill-box;
+    transform-origin: center;
+    animation: ex404Twinkle 3s ease-in-out infinite;
+  }
+  .ex404__stars > :nth-child(2n) {
+    animation-delay: -1.2s;
+  }
+  .ex404__stars > :nth-child(3n) {
+    animation-delay: -2.1s;
+  }
+  .ex404__card {
+    position: absolute;
+    left: 0;
+    bottom: -4%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 18px 12px 12px;
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow-lg);
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--muted);
+    animation: ex404Float 6s ease-in-out infinite;
+  }
+  .ex404__card b {
+    display: block;
+    color: var(--ink);
+    font-size: 0.9375rem;
+  }
+  .ex404__card-ic {
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--lime-tint);
+    color: var(--lime-ink);
+    flex: none;
+  }
+  @keyframes ex404Spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  @keyframes ex404Orbit {
+    from {
+      offset-distance: 0%;
+    }
+    to {
+      offset-distance: 100%;
+    }
+  }
+  @keyframes ex404Bob {
+    0%, 100% {
+      transform: rotate(-8deg);
+    }
+    50% {
+      transform: rotate(8deg);
+    }
+  }
+  @keyframes ex404Blink {
+    0%, 100% {
+      opacity: 0.4;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes ex404Twinkle {
+    0%, 100% {
+      transform: scale(0.6);
+      opacity: 0.5;
+    }
+    50% {
+      transform: scale(1.2);
+      opacity: 1;
+    }
+  }
+  @keyframes ex404Float {
+    0%, 100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-8px);
+    }
+  }
+  @media (max-width: 960px) {
+    .ex404__grid {
+      grid-template-columns: 1fr;
+    }
+    .ex404__art {
+      order: -1;
+      max-width: 460px;
+    }
+  }
+  @media (max-width: 560px) {
+    .ex404__art {
+      max-width: 340px;
+    }
+    .ex404__card {
+      display: none;
+    }
+    .ex404__actions .btn {
+      flex: 1 1 100%;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ex404 *,
+    .ex404 :global(*) {
+      animation: none !important;
+    }
+    .ex404__sat {
+      offset-distance: 12%;
+    }
   }
 </style>
